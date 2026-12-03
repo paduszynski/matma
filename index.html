@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Matma – ćwiczymy matematykę</title>
-<meta name="version" content="1.20">
+<meta name="version" content="1.21">
 <meta name="description" content="Matma – aplikacja do nauki matematyki dla dzieci: liczenie do 20, tabliczka mnożenia, działania w słupku.">
 <meta name="theme-color" content="#fbfcf7" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#18203a" media="(prefers-color-scheme: dark)">
@@ -224,6 +224,7 @@ header .wrap{position:relative}
 .sheet .c{height:var(--cw);display:grid;place-items:center;position:relative}
 .sheet .lab .c{height:28px;font-size:1.05rem;color:var(--ink-soft)}
 .sheet .sm .c{height:28px;font-size:1.3rem;color:var(--red);align-items:end}
+.sheet .sm.in .c{height:40px;align-items:center}
 .sheet .ln .c{height:10px}
 .sheet .ln .c.on::before{content:"";position:absolute;left:-1px;right:-1px;top:4px;border-top:3px solid var(--ink)}
 .sheet .c.p0{background:var(--p0)} .sheet .c.p1{background:var(--p1)} .sheet .c.p2{background:var(--p2)} .sheet .c.p3{background:var(--p3)} .sheet .c.p4{background:var(--p4)}
@@ -233,6 +234,7 @@ header .wrap{position:relative}
 .sheet .box.act{border-color:var(--ink);background:var(--hl)}
 .sheet .box.act::after{content:"";width:3px;height:.8em;background:var(--hl-ink);animation:blink 1s steps(1) infinite}
 .sheet .box.ok{border-color:var(--good);color:var(--good)}
+.sheet .box.mini{width:32px;height:32px;font-size:1.3rem;color:var(--ink)}
 .sheet .box.bad{border-color:var(--red);background:var(--bad-soft);animation:wiggle .4s}
 @keyframes wiggle{25%{transform:translateX(-6px)}50%{transform:translateX(5px)}75%{transform:translateX(-3px)}}
 .sheet .x{position:relative;color:var(--ink-soft)}
@@ -321,7 +323,7 @@ a.menu-item{color:inherit;text-decoration:none}
 <body>
 <header class="top">
   <div class="wrap">
-    <div class="brand"><span class="logo">×</span>Matma<span class="ver" title="Wersja 1.20">1.20</span></div>
+    <div class="brand"><span class="logo">×</span>Matma<span class="ver" title="Wersja 1.21">1.21</span></div>
     <div class="skb-slot" id="skb-slot"></div>
     <button class="menu-btn" id="menu-btn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="menu">
       <span class="menu-title" id="menu-title"></span>
@@ -362,6 +364,14 @@ a.menu-item{color:inherit;text-decoration:none}
             <button data-d="4">4 cyfry</button>
           </div>
         </div>
+        <div class="field" id="sl-mode-field">
+          <span class="label">Co wpisujesz?</span>
+          <div class="seg" id="sl-mode">
+            <button data-mode="full">Wszystkie cyfry</button>
+            <button data-mode="auto">Tylko wynik</button>
+          </div>
+          <p class="hint" id="sl-mode-hint"></p>
+        </div>
         <div class="field">
           <button class="btn primary small" id="sl-new">Nowe działanie ↻</button>
         </div>
@@ -370,8 +380,6 @@ a.menu-item{color:inherit;text-decoration:none}
       <div class="stage">
         <div class="stats three">
           <div class="stat ok"><b id="sl-solved">0</b><span>Rozwiązane</span></div>
-          <div class="stat"><b id="sl-clean">0</b><span>Bez błędu</span></div>
-          <div class="stat streak"><b id="sl-streak">0</b><span>Seria</span></div>
         </div>
         <div class="sl-play">
           <div class="sl-work">
@@ -385,7 +393,7 @@ a.menu-item{color:inherit;text-decoration:none}
   </section>
 </main>
 
-<footer>Matma 1.20 · ucz się w swoim tempie · postęp zapisuje się w tej przeglądarce<br><span id="sum-slot"></span></footer>
+<footer>Matma 1.21 · ucz się w swoim tempie · postęp zapisuje się w tej przeglądarce<br><span id="sum-slot"></span></footer>
 <canvas id="confetti"></canvas>
 
 <script src="skarbonka.js"></script>
@@ -1095,8 +1103,12 @@ function Flashcards(cfg) {
   const rev = n => String(n).split('').reverse().map(Number); // index = place (0 = jedności)
   const cap = t => t[0].toUpperCase() + t.slice(1);
 
-  let st = { op: 'add', digits: 3, solved: 0, clean: 0, streak: 0 };
+  // mode (multiplication and division): 'full' = the child writes every digit (carries, products,
+  // differences, digits brought down); 'auto' = only the result, the rest fills in by itself
+  let st = { op: 'add', digits: 3, mode: 'full', solved: 0 };
   try { st = { ...st, ...JSON.parse(localStorage.getItem(LS)) }; } catch (e) {}
+  if (st.mode !== 'auto') st.mode = 'full';
+  delete st.clean; delete st.streak; // wrong answers are no longer counted here
   const save = () => { try { localStorage.setItem(LS, JSON.stringify(st)); } catch (e) {} };
 
   let P = null;       // current problem
@@ -1104,20 +1116,19 @@ function Flashcards(cfg) {
   let badAt = null;   // cell flashing red
 
   // ---------- star wallet ----------
-  // one problem = one item: right first try only if solved without a mistake or "Pomocy";
-  // every 10 solved problems make a set (nothing extra on screen, only the wallet's fly-up);
+  // wrong digits are not counted here (they don't help in written arithmetic): a wrong digit only gets
+  // a hint, and after two misses the answer is shown. One solved problem = one right answer;
   // a problem where every digit was copied from a shown answer ("Pomocy" or the hint after two misses)
-  // pays nothing and is not part of the set; partial help is a retry as before
+  // pays nothing and is not part of the set. Every 10 solved problems make a set (only the wallet's fly-up).
   const SET_SIZE = 10;
   let setCount = 0, setEpoch = skbEpoch, setTimer = null;
   const touch = () => { if (P.epoch === undefined) P.epoch = skbEpoch; }; // set epoch = first input
-  function slip() { if (SKB && !P.skbWrong) { P.skbWrong = true; SKB.wrong(); } }
   function payPending() { if (setTimer) { clearTimeout(setTimer); setTimer = null; SKB.setDone(); } }
   skbFlush = payPending;
   function starsSolved() {
     if (!SKB) return;
-    if (P.helped >= (P.op === 'div' ? P.steps.length : P.R.length)) return;
-    if (P.skbWrong) SKB.retry(); else SKB.correct();
+    if (P.helped >= P.total) return;
+    SKB.correct();
     if (setEpoch !== skbEpoch) { setEpoch = skbEpoch; setCount = 0; }
     if (P.epoch !== skbEpoch) return;   // worked on before a module switch: not part of this set
     if (++setCount >= SET_SIZE) {
@@ -1146,16 +1157,22 @@ function Flashcards(cfg) {
 
   function setup(pr) {
     // shownAns: the current digit's answer is on screen; helped: digits entered while their answer was shown
-    pr.mistakes = 0; pr.wrongHere = 0; pr.done = false; pr.entered = []; pr.shownAns = false; pr.helped = 0;
+    pr.wrongHere = 0; pr.done = false; pr.entered = []; pr.shownAns = false; pr.helped = 0;
+    pr.full = st.mode === 'full';
     if (pr.op === 'div') return setupDiv(pr);
     const A = rev(pr.a), B = rev(pr.b), R = rev(pr.res);
-    Object.assign(pr, { A, B, R, W: Math.max(A.length, B.length, R.length), cur: A.slice(), crossed: [], over: [], carry: [], active: 0 });
+    Object.assign(pr, { A, B, R, W: Math.max(A.length, B.length, R.length), cur: A.slice(), crossed: [], over: [], carry: [], active: 0, phase: 'res' });
     pr.carryIn = []; let c = 0;
     for (let p = 0; p < pr.W; p++) {
       pr.carryIn[p] = c;
       const s = pr.op === 'add' ? (A[p] || 0) + (B[p] || 0) + c : (A[p] || 0) * pr.b + c;
       c = Math.floor(s / 10);
     }
+    // full multiplication: after each result digit the child writes the carry on top of the next column
+    // (the last carry, under no digit of the multiplicand, goes straight to the bottom as before)
+    pr.askCarry = [];
+    for (let p = 1; p < A.length; p++) pr.askCarry[p] = pr.full && pr.op === 'mul' && pr.carryIn[p] > 0;
+    pr.total = R.length + pr.askCarry.filter(Boolean).length;
     return pr;
   }
 
@@ -1170,7 +1187,22 @@ function Flashcards(cfg) {
       steps.push({ i, cur, q, prod, rem });
       cur = rem;
     }
-    return Object.assign(pr, { D, d, steps, k: 0, shown: 0 });
+    // seq: the digits the child types, in order; lay: the rows under the dividend, one per number.
+    // A layout digit with idx -1 is filled in by itself (mode 'auto').
+    const seq = [], lay = [];
+    const ask = (kind, k, val, on) => on ? seq.push({ kind, k, val }) - 1 : -1;
+    steps.forEach((s, k) => {
+      s.qIdx = ask('q', k, s.q, true);
+      const end = s.i + 1, last = k === steps.length - 1;    // grid column of the step's last digit
+      const prod = String(s.prod), pFrom = end - prod.length + 1;
+      lay.push({ k, sign: true, from: pFrom, digits: [...prod].map(v => ({ v, idx: ask('prod', k, +v, pr.full) })) });
+      lay.push({ k, line: true, from: pFrom, end });
+      // what is left, with the next digit brought down (a zero remainder is not written then)
+      const rest = last ? String(s.rem) : String(s.rem * 10 + D[s.i + 1]), rEnd = last ? end : end + 1;
+      lay.push({ k, from: rEnd - rest.length + 1, digits: [...rest].map((v, j) =>
+        ({ v, idx: ask(!last && j === rest.length - 1 ? 'down' : 'rem', k, +v, pr.full) })) });
+    });
+    return Object.assign(pr, { D, d, steps, seq, lay, k: 0, total: seq.length });
   }
 
   const needBorrow = () => P.op === 'sub' && !P.done && P.cur[P.active] < (P.B[P.active] || 0);
@@ -1184,17 +1216,32 @@ function Flashcards(cfg) {
   }
 
   // ---------- messages ----------
+  const divNow = () => { const q = P.seq[P.k]; return { q, s: P.steps[q.k] }; };
+  // multiplication carry: what the previous column gave
+  function carryCalc() {
+    const p = P.active - 1, x = P.A[p], c = P.carryIn[p], s = x * P.b + c;
+    return { expr: `${x} × ${P.b}${c ? ` + ${c}` : ''}`, s };
+  }
+
   function prompt() {
     if (P.op === 'div') {
-      const s = P.steps[P.k];
-      note = { html: `Ile razy <b>${P.d}</b> mieści się w <b>${s.cur}</b>?`, cls: '' };
+      const { q, s } = divNow(), d = P.d;
+      const html = q.kind === 'q' ? `Ile razy <b>${d}</b> mieści się w <b>${s.cur}</b>?`
+        : q.kind === 'prod' ? `Pomnóż: <b>${s.q} × ${d}</b>. Wynik zapisz pod <b>${s.cur}</b>.`
+        : q.kind === 'rem' ? `Odejmij: <b>${s.cur} − ${s.prod}</b>.`
+        : s.rem ? `Sprowadź w dół następną cyfrę dzielnej i dopisz ją obok <b>${s.rem}</b>.`
+        : `${s.cur} − ${s.prod} = 0. Sprowadź w dół następną cyfrę dzielnej.`;
+      note = { html, cls: '' };
       return;
     }
     const p = P.active, name = NAMES[p];
     if (needBorrow()) {
       note = { html: `${P.cur[p]} to mniej niż ${P.B[p]}, trzeba <b>pożyczyć</b>. Dotknij cyfry obok albo „Pożycz”.`, cls: '' };
+    } else if (P.phase === 'carry') {
+      note = { html: `Ile przenosisz do kolumny <b>${name}</b>? Wpisz małą cyfrę na górze.`, cls: '' };
     } else if (p >= P.A.length && p >= (P.B.length) && P.op !== 'sub') {
-      note = { html: `Przeniesione <b>${P.carryIn[p]}</b> zapisz na dole.`, cls: '' };
+      note = { html: P.full && P.op === 'mul' ? `Zapisz na dole to, co przenosisz z kolumny <b>${NAMES[p - 1]}</b>.`
+        : `Przeniesione <b>${P.carryIn[p]}</b> zapisz na dole.`, cls: '' };
     } else {
       note = { html: `Teraz <b>${name}</b>.`, cls: '' };
     }
@@ -1202,11 +1249,18 @@ function Flashcards(cfg) {
 
   function explain() {
     if (P.op === 'div') {
-      const s = P.steps[P.k];
-      return `${s.q} × ${P.d} = ${s.prod}` + ((s.q + 1) * P.d > s.cur ? `, a ${s.q + 1} × ${P.d} = ${(s.q + 1) * P.d} to już za dużo` : '') + `. Wpisz <b>${s.q}</b>.`;
+      const { q, s } = divNow(), d = P.d;
+      if (q.kind === 'q') return `${s.q} × ${d} = ${s.prod}` + ((s.q + 1) * d > s.cur ? `, a ${s.q + 1} × ${d} = ${(s.q + 1) * d} to już za dużo` : '') + `. Wpisz <b>${s.q}</b>.`;
+      if (q.kind === 'prod') return `${s.q} × ${d} = <b>${s.prod}</b>. Wpisz <b>${q.val}</b>.`;
+      if (q.kind === 'rem') return `${s.cur} − ${s.prod} = <b>${s.rem}</b>. Wpisz <b>${q.val}</b>.`;
+      return `Następna cyfra dzielnej to <b>${q.val}</b>. Przepisz ją na dół.`;
     }
     const p = P.active, x = P.A[p] || 0, y = P.B[p] || 0, c = P.carryIn[p];
     if (P.op === 'sub') return `${cap(NAMES[p])}: ${P.cur[p]} − ${y} = <b>${P.cur[p] - y}</b>.`;
+    if (P.phase === 'carry') {
+      const { expr, s } = carryCalc();
+      return `${expr} = ${s}. Na dole jest już ${s % 10}, a <b>${Math.floor(s / 10)}</b> przenosisz: wpisz ją na górze.`;
+    }
     if (p >= P.A.length && p >= P.B.length) return `Przeniesione ${c} zapisz na dole: wpisz <b>${c}</b>.`;
     const s = P.op === 'add' ? x + y + c : x * P.b + c;
     const expr = P.op === 'add' ? `${x} + ${y}${c ? ` + ${c}` : ''}` : `${x} × ${P.b}${c ? ` + ${c}` : ''}`;
@@ -1214,8 +1268,15 @@ function Flashcards(cfg) {
   }
 
   function softHint() {
-    if (P.op === 'div') return `Spróbuj jeszcze raz. Ile razy <b>${P.d}</b> mieści się w <b>${P.steps[P.k].cur}</b>?`;
+    if (P.op === 'div') {
+      const { q, s } = divNow(), d = P.d;
+      if (q.kind === 'q') return `Spróbuj jeszcze raz. Ile razy <b>${d}</b> mieści się w <b>${s.cur}</b>?`;
+      if (q.kind === 'prod') return `Spróbuj jeszcze raz. Ile to jest <b>${s.q} × ${d}</b>?`;
+      if (q.kind === 'rem') return `Spróbuj jeszcze raz. Ile to jest <b>${s.cur} − ${s.prod}</b>?`;
+      return 'Spróbuj jeszcze raz. Przepisz na dół podświetloną cyfrę dzielnej.';
+    }
     const p = P.active;
+    if (P.phase === 'carry') return `Spróbuj jeszcze raz. Ile pełnych dziesiątek ma <b>${carryCalc().s}</b>?`;
     if (P.op === 'sub' && P.crossed[p]) return `Spróbuj jeszcze raz. Po pożyczeniu masz tu <b>${P.cur[p]}</b>.`;
     if (P.op !== 'sub' && P.carryIn[p]) return `Spróbuj jeszcze raz. Pamiętaj o przeniesionej <b>${P.carryIn[p]}</b> (mała czerwona cyfra).`;
     return 'Spróbuj jeszcze raz.';
@@ -1226,25 +1287,26 @@ function Flashcards(cfg) {
     if (!P || P.done) return;
     payPending(); touch();
     if (needBorrow()) { note.cls = 'bad'; renderNote(); return; }
-    const expected = P.op === 'div' ? P.steps[P.k].q : P.R[P.active];
+    const expected = P.op === 'div' ? P.seq[P.k].val : P.phase === 'carry' ? P.carryIn[P.active] : P.R[P.active];
     if (d === expected) {
       P.wrongHere = 0; badAt = null;
       if (P.shownAns) P.helped++;
       P.shownAns = false;
       if (P.op === 'div') {
-        P.entered[P.steps[P.k].i] = d; P.k++; P.shown = P.k;
-        if (P.k >= P.steps.length) return finish();
+        if (++P.k >= P.seq.length) return finish();
+      } else if (P.phase === 'carry') {
+        P.carry[P.active] = d; P.phase = 'res';
       } else {
         const p = P.active;
         P.entered[p] = d;
-        if (P.op !== 'sub' && p + 1 < P.W && P.carryIn[p + 1] > 0) P.carry[p + 1] = P.carryIn[p + 1];
+        if (P.op !== 'sub' && p + 1 < P.W && P.carryIn[p + 1] > 0 && !(P.full && P.op === 'mul')) P.carry[p + 1] = P.carryIn[p + 1];
         P.active++;
         if (P.active >= P.R.length) return finish();
+        if (P.askCarry[P.active]) P.phase = 'carry';
       }
       prompt();
     } else {
-      P.mistakes++; P.wrongHere++;
-      slip();
+      P.wrongHere++;
       badAt = { d };
       if (P.wrongHere >= 2) P.shownAns = true;
       note = { html: P.wrongHere >= 2 ? explain() : softHint(), cls: 'bad' };
@@ -1268,11 +1330,10 @@ function Flashcards(cfg) {
   function finish() {
     P.done = true; badAt = null;
     st.solved++;
-    if (P.mistakes === 0) { st.clean++; st.streak++; } else st.streak = 0;
     save();
     starsSolved();
-    note = { html: `Brawo! ${P.a} ${SIGN[P.op]} ${P.b} = ${P.res}` + (P.mistakes === 0 ? '. Bez ani jednego błędu!' : '.'), cls: 'good' };
-    if (P.mistakes === 0 && window.matmaConfetti) window.matmaConfetti(st.streak % 5 === 0 ? 140 : 50);
+    note = { html: `Brawo! ${P.a} ${SIGN[P.op]} ${P.b} = ${P.res}.`, cls: 'good' };
+    if (window.matmaConfetti) window.matmaConfetti(st.solved % 5 === 0 ? 140 : 50);
     render();
   }
 
@@ -1282,7 +1343,6 @@ function Flashcards(cfg) {
 
   function renderCol() {
     const { W, A, B, R } = P, n = W + 1;
-    const col = p => W - p;                      // grid column of a place
     const rows = [];
     const row = (cls, fill) => {
       const cells = Array.from({ length: n }, (_, c) => {
@@ -1291,8 +1351,14 @@ function Flashcards(cfg) {
       });
       rows.push(`<div class="r ${cls}">${cells.join('')}</div>`);
     };
+    const carryNow = P.phase === 'carry' && !P.done;
     row('lab', (c, p, t) => cell(c ? PLACES[p] : '', t));
-    row('sm', (c, p, t) => cell(c ? (P.op === 'sub' ? (P.crossed[p] ? P.over[p] : '') : (P.carry[p] || '')) : '', t));
+    row('sm' + (P.full && P.op === 'mul' ? ' in' : ''), (c, p, t) => {
+      if (!c) return cell('', t);
+      if (P.op === 'sub') return cell(P.crossed[p] ? P.over[p] : '', t);
+      if (carryNow && p === P.active) return cell(badAt ? box('bad mini', badAt.d) : box('act mini'), t);
+      return cell(P.carry[p] || '', t);
+    });
     const borrowing = needBorrow();
     row('', (c, p, t) => {
       if (!c || p >= A.length) return cell('', t);
@@ -1305,40 +1371,45 @@ function Flashcards(cfg) {
     row('', (c, p, t) => {
       if (!c || p >= R.length) return cell('', t);
       if (P.entered[p] !== undefined) return cell(box('ok', P.entered[p]), t);
-      if (p === P.active && !P.done) return cell(badAt ? box('bad', badAt.d) : box('act'), t);
+      if (p === P.active && !P.done && !carryNow) return cell(badAt ? box('bad', badAt.d) : box('act'), t);
       return cell(box(''), t);
     });
     return { n, html: rows.join('') };
   }
 
   function renderDiv() {
-    const { D, d, steps } = P, L = D.length, n = L + 3;   // sign, digits, ':', divisor
+    const { D, d, steps, seq, lay } = P, L = D.length, n = L + 3;   // sign, digits, ':', divisor
     const tint = c => c >= 1 && c <= L ? `p${L - c}` : '';
     const rows = [];
     const row = (cls, fill) => rows.push(`<div class="r ${cls}">${Array.from({ length: n }, (_, c) => fill(c, tint(c))).join('')}</div>`);
-    const active = !P.done && steps[P.k] ? steps[P.k].i : -1;
+    const now = P.done ? null : seq[P.k];
+    // a digit the child types: done, being typed or still empty
+    const typed = (idx, v) => idx < P.k ? box('ok', v) : idx === P.k && !P.done ? (badAt ? box('bad', badAt.d) : box('act')) : box('');
+    const stepAt = {}; steps.forEach(s => { stepAt[s.i] = s; });
     row('lab', (c, t) => cell(c >= 1 && c <= L ? PLACES[L - c] : '', t));
     row('', (c, t) => {
-      const i = c - 1;
-      if (c < 1 || c > L || i < steps[0].i) return cell('', t);
-      if (P.entered[i] !== undefined) return cell(box('ok', P.entered[i]), t);
-      if (i === active) return cell(badAt ? box('bad', badAt.d) : box('act'), t + ' now');
-      return cell(box(''), t);
+      const s = stepAt[c - 1];
+      if (c < 1 || c > L || !s) return cell('', t);
+      return cell(typed(s.qIdx, s.q), t + (now && now.kind === 'q' && s.qIdx === P.k ? ' now' : ''));
     });
     row('ln', (c, t) => cell('', (c >= 1 && c <= L ? 'on ' : '') + t));
-    row('', (c, t) => c >= 1 && c <= L ? cell(D[c - 1], t) : c === L + 1 ? cell(':', 'sign') : c === L + 2 ? cell(d, 'sign') : cell('', t));
+    // the dividend digit to bring down glows
+    const downCol = now && now.kind === 'down' ? steps[now.k].i + 2 : -1;
+    row('', (c, t) => c >= 1 && c <= L ? cell(D[c - 1], t + (c === downCol ? ' now' : ''))
+      : c === L + 1 ? cell(':', 'sign') : c === L + 2 ? cell(d, 'sign') : cell('', t));
     // finished steps: − product, line, what is left (with the next digit brought down)
-    const placeNum = (num, endCol, sign) => {
-      const s = String(num), from = endCol - s.length + 1;
-      row('', (c, t) => c >= from && c <= endCol ? cell(s[c - from], t) : (sign && c === from - 1 ? cell('−', 'sign') : cell('', t)));
-      return from;
-    };
-    for (let k = 0; k < P.shown; k++) {
-      const s = steps[k], end = s.i + 1;
-      const from = placeNum(s.prod, end, true);
-      row('ln', (c, t) => cell('', (c >= from && c <= end ? 'on ' : '') + t));
-      if (s.i + 1 < L) placeNum(s.rem * 10 + D[s.i + 1], end + 1, false);
-      else placeNum(s.rem, end, false);
+    for (const r of lay) {
+      if (P.k <= steps[r.k].qIdx) break;                                  // quotient digit not there yet
+      if (r.digits && r.digits[0].idx >= 0 && P.k < r.digits[0].idx) break; // row not reached yet
+      if (r.line) { row('ln', (c, t) => cell('', (c >= r.from && c <= r.end ? 'on ' : '') + t)); continue; }
+      const end = r.from + r.digits.length - 1;
+      row('', (c, t) => {
+        if (c >= r.from && c <= end) {
+          const g = r.digits[c - r.from];
+          return cell(g.idx < 0 ? g.v : typed(g.idx, g.v), t);
+        }
+        return r.sign && c === r.from - 1 ? cell('−', 'sign') : cell('', t);
+      });
     }
     return { n, html: rows.join('') };
   }
@@ -1355,8 +1426,6 @@ function Flashcards(cfg) {
     sh.innerHTML = html;
     renderNote();
     $('sl-solved').textContent = st.solved;
-    $('sl-clean').textContent = st.clean;
-    $('sl-streak').textContent = st.streak;
     const go = $('sl-go'), aux = $('sl-aux');
     go.textContent = P.done ? 'Dalej →' : '✓';
     go.classList.toggle('word', P.done);
@@ -1370,7 +1439,11 @@ function Flashcards(cfg) {
   function renderSettings() {
     document.querySelectorAll('#sl-op button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.op === st.op)));
     document.querySelectorAll('#sl-digits button').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.d === st.digits)));
+    document.querySelectorAll('#sl-mode button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.mode === st.mode)));
     $('sl-digits-label').textContent = st.op === 'mul' ? 'Ile cyfr ma mnożna?' : st.op === 'div' ? 'Ile cyfr ma dzielna?' : 'Ile cyfr?';
+    $('sl-mode-field').hidden = st.op !== 'mul' && st.op !== 'div';
+    $('sl-mode-hint').textContent = st.mode === 'auto' ? (st.op === 'mul' ? 'Przeniesienia wpisują się same.' : 'Mnożenie i odejmowanie pod spodem wpisują się same.')
+      : st.op === 'mul' ? 'Na górze wpisujesz też przeniesienia (małe cyfry).' : 'Pod spodem wpisujesz też iloczyny, różnice i sprowadzone cyfry.';
   }
 
   // ---------- input ----------
@@ -1379,9 +1452,7 @@ function Flashcards(cfg) {
     if (needBorrow()) return borrow();
     payPending(); touch();
     note = { html: explain(), cls: '' };
-    P.shownAns = true;
-    P.mistakes++;                // asking for the answer counts as a hint used
-    slip();                      // and for the stars as a wrong answer
+    P.shownAns = true;           // the digit typed now counts as copied
     renderNote();
   }
 
@@ -1399,10 +1470,11 @@ function Flashcards(cfg) {
 
   $('sl-sheet').addEventListener('click', e => { if (e.target.closest('[data-borrow]')) borrow(); });
   // settings changed: the set starts over without a bonus
-  document.querySelectorAll('#sl-op button').forEach(b => b.onclick = () => { st.op = b.dataset.op; save(); renderSettings(); newStarSet(); newProblem(); });
-  document.querySelectorAll('#sl-digits button').forEach(b => b.onclick = () => { st.digits = +b.dataset.d; save(); renderSettings(); newStarSet(); newProblem(); });
-  // a new problem before this one is solved skips it, which counts as wrong
-  $('sl-new').onclick = () => { if (P && !P.done) slip(); newProblem(); };
+  const setting = (sel, apply) => document.querySelectorAll(sel).forEach(b => b.onclick = () => { apply(b); save(); renderSettings(); newStarSet(); newProblem(); });
+  setting('#sl-op button', b => { st.op = b.dataset.op; });
+  setting('#sl-digits button', b => { st.digits = +b.dataset.d; });
+  setting('#sl-mode button', b => { st.mode = b.dataset.mode; });
+  $('sl-new').onclick = () => newProblem();
 
   document.addEventListener('keydown', e => {
     if ($('tab-slupek').hidden || e.ctrlKey || e.metaKey || e.altKey) return;
