@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Matma – ćwiczymy matematykę</title>
-<meta name="version" content="1.21">
+<meta name="version" content="1.22">
 <meta name="description" content="Matma – aplikacja do nauki matematyki dla dzieci: liczenie do 20, tabliczka mnożenia, działania w słupku.">
 <meta name="theme-color" content="#fbfcf7" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#18203a" media="(prefers-color-scheme: dark)">
@@ -323,7 +323,7 @@ a.menu-item{color:inherit;text-decoration:none}
 <body>
 <header class="top">
   <div class="wrap">
-    <div class="brand"><span class="logo">×</span>Matma<span class="ver" title="Wersja 1.21">1.21</span></div>
+    <div class="brand"><span class="logo">×</span>Matma<span class="ver" title="Wersja 1.22">1.22</span></div>
     <div class="skb-slot" id="skb-slot"></div>
     <button class="menu-btn" id="menu-btn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="menu">
       <span class="menu-title" id="menu-title"></span>
@@ -364,6 +364,13 @@ a.menu-item{color:inherit;text-decoration:none}
             <button data-d="4">4 cyfry</button>
           </div>
         </div>
+        <div class="field" id="sl-rest-field">
+          <span class="label">Reszta</span>
+          <div class="seg" id="sl-rest">
+            <button data-rest="0">Bez reszty</button>
+            <button data-rest="1">Z resztą</button>
+          </div>
+        </div>
         <div class="field" id="sl-mode-field">
           <span class="label">Co wpisujesz?</span>
           <div class="seg" id="sl-mode">
@@ -393,7 +400,7 @@ a.menu-item{color:inherit;text-decoration:none}
   </section>
 </main>
 
-<footer>Matma 1.21 · ucz się w swoim tempie · postęp zapisuje się w tej przeglądarce<br><span id="sum-slot"></span></footer>
+<footer>Matma 1.22 · ucz się w swoim tempie · postęp zapisuje się w tej przeglądarce<br><span id="sum-slot"></span></footer>
 <canvas id="confetti"></canvas>
 
 <script src="skarbonka.js"></script>
@@ -1105,7 +1112,7 @@ function Flashcards(cfg) {
 
   // mode (multiplication and division): 'full' = the child writes every digit (carries, products,
   // differences, digits brought down); 'auto' = only the result, the rest fills in by itself
-  let st = { op: 'add', digits: 3, mode: 'full', solved: 0 };
+  let st = { op: 'add', digits: 3, mode: 'full', rest: false, solved: 0 };
   try { st = { ...st, ...JSON.parse(localStorage.getItem(LS)) }; } catch (e) {}
   if (st.mode !== 'auto') st.mode = 'full';
   delete st.clean; delete st.streak; // wrong answers are no longer counted here
@@ -1146,7 +1153,10 @@ function Flashcards(cfg) {
       if (op === 'add') { a = rnd(lo, hi); b = rnd(lo, hi); res = a + b; }
       if (op === 'sub') { a = rnd(lo + 1, hi); b = rnd(Math.max(1, Math.floor(lo / 2)), a - 1); res = a - b; }
       if (op === 'mul') { a = rnd(lo, hi); b = rnd(2, 9); res = a * b; }
-      if (op === 'div') { b = rnd(2, 9); const q = rnd(Math.ceil(lo / b), Math.floor(hi / b)); a = q * b; res = q; }
+      if (op === 'div') { // with st.rest the remainder is 1..b-1, never 0
+        b = rnd(2, 9); const r = st.rest ? rnd(1, b - 1) : 0;
+        res = rnd(Math.max(1, Math.ceil((lo - r) / b)), Math.floor((hi - r) / b)); a = res * b + r;
+      }
       // prefer examples that actually need carrying / borrowing
       const A = rev(a), B = rev(b);
       const needs = op === 'add' ? A.some((d, i) => d + (B[i] || 0) >= 10)
@@ -1202,6 +1212,9 @@ function Flashcards(cfg) {
       lay.push({ k, from: rEnd - rest.length + 1, digits: [...rest].map((v, j) =>
         ({ v, idx: ask(!last && j === rest.length - 1 ? 'down' : 'rem', k, +v, pr.full) })) });
     });
+    // a remainder is written next to the quotient (r. 3): always typed, in both modes
+    const r = steps[steps.length - 1].rem;
+    pr.r = r; pr.rIdx = r ? ask('r', steps.length - 1, r, true) : -1;
     return Object.assign(pr, { D, d, steps, seq, lay, k: 0, total: seq.length });
   }
 
@@ -1229,6 +1242,7 @@ function Flashcards(cfg) {
       const html = q.kind === 'q' ? `Ile razy <b>${d}</b> mieści się w <b>${s.cur}</b>?`
         : q.kind === 'prod' ? `Pomnóż: <b>${s.q} × ${d}</b>. Wynik zapisz pod <b>${s.cur}</b>.`
         : q.kind === 'rem' ? `Odejmij: <b>${s.cur} − ${s.prod}</b>.`
+        : q.kind === 'r' ? `Zostało <b>${s.rem}</b> i nie ma już cyfr do sprowadzenia. To reszta: wpisz ją obok wyniku, po „r.”.`
         : s.rem ? `Sprowadź w dół następną cyfrę dzielnej i dopisz ją obok <b>${s.rem}</b>.`
         : `${s.cur} − ${s.prod} = 0. Sprowadź w dół następną cyfrę dzielnej.`;
       note = { html, cls: '' };
@@ -1253,6 +1267,7 @@ function Flashcards(cfg) {
       if (q.kind === 'q') return `${s.q} × ${d} = ${s.prod}` + ((s.q + 1) * d > s.cur ? `, a ${s.q + 1} × ${d} = ${(s.q + 1) * d} to już za dużo` : '') + `. Wpisz <b>${s.q}</b>.`;
       if (q.kind === 'prod') return `${s.q} × ${d} = <b>${s.prod}</b>. Wpisz <b>${q.val}</b>.`;
       if (q.kind === 'rem') return `${s.cur} − ${s.prod} = <b>${s.rem}</b>. Wpisz <b>${q.val}</b>.`;
+      if (q.kind === 'r') return `Na samym dole zostało ${s.rem}, to jest reszta. Wpisz <b>${s.rem}</b>.`;
       return `Następna cyfra dzielnej to <b>${q.val}</b>. Przepisz ją na dół.`;
     }
     const p = P.active, x = P.A[p] || 0, y = P.B[p] || 0, c = P.carryIn[p];
@@ -1273,6 +1288,7 @@ function Flashcards(cfg) {
       if (q.kind === 'q') return `Spróbuj jeszcze raz. Ile razy <b>${d}</b> mieści się w <b>${s.cur}</b>?`;
       if (q.kind === 'prod') return `Spróbuj jeszcze raz. Ile to jest <b>${s.q} × ${d}</b>?`;
       if (q.kind === 'rem') return `Spróbuj jeszcze raz. Ile to jest <b>${s.cur} − ${s.prod}</b>?`;
+      if (q.kind === 'r') return 'Spróbuj jeszcze raz. Reszta to liczba na samym dole, pod ostatnią kreską.';
       return 'Spróbuj jeszcze raz. Przepisz na dół podświetloną cyfrę dzielnej.';
     }
     const p = P.active;
@@ -1332,7 +1348,7 @@ function Flashcards(cfg) {
     st.solved++;
     save();
     starsSolved();
-    note = { html: `Brawo! ${P.a} ${SIGN[P.op]} ${P.b} = ${P.res}.`, cls: 'good' };
+    note = { html: `Brawo! ${P.a} ${SIGN[P.op]} ${P.b} = ${P.res}${P.r ? ` r. ${P.r}` : ''}.`, cls: 'good' };
     if (window.matmaConfetti) window.matmaConfetti(st.solved % 5 === 0 ? 140 : 50);
     render();
   }
@@ -1389,6 +1405,8 @@ function Flashcards(cfg) {
     row('lab', (c, t) => cell(c >= 1 && c <= L ? PLACES[L - c] : '', t));
     row('', (c, t) => {
       const s = stepAt[c - 1];
+      if (P.r && c === L + 1) return cell('r.', 'sign');
+      if (P.r && c === L + 2) return cell(typed(P.rIdx, P.r), now && now.kind === 'r' ? 'now' : '');
       if (c < 1 || c > L || !s) return cell('', t);
       return cell(typed(s.qIdx, s.q), t + (now && now.kind === 'q' && s.qIdx === P.k ? ' now' : ''));
     });
@@ -1442,6 +1460,8 @@ function Flashcards(cfg) {
     document.querySelectorAll('#sl-mode button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.mode === st.mode)));
     $('sl-digits-label').textContent = st.op === 'mul' ? 'Ile cyfr ma mnożna?' : st.op === 'div' ? 'Ile cyfr ma dzielna?' : 'Ile cyfr?';
     $('sl-mode-field').hidden = st.op !== 'mul' && st.op !== 'div';
+    $('sl-rest-field').hidden = st.op !== 'div';
+    document.querySelectorAll('#sl-rest button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.rest === (st.rest ? '1' : '0'))));
     $('sl-mode-hint').textContent = st.mode === 'auto' ? (st.op === 'mul' ? 'Przeniesienia wpisują się same.' : 'Mnożenie i odejmowanie pod spodem wpisują się same.')
       : st.op === 'mul' ? 'Na górze wpisujesz też przeniesienia (małe cyfry).' : 'Pod spodem wpisujesz też iloczyny, różnice i sprowadzone cyfry.';
   }
@@ -1474,6 +1494,7 @@ function Flashcards(cfg) {
   setting('#sl-op button', b => { st.op = b.dataset.op; });
   setting('#sl-digits button', b => { st.digits = +b.dataset.d; });
   setting('#sl-mode button', b => { st.mode = b.dataset.mode; });
+  setting('#sl-rest button', b => { st.rest = b.dataset.rest === '1'; });
   $('sl-new').onclick = () => newProblem();
 
   document.addEventListener('keydown', e => {
