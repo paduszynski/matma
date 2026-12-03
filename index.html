@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Matma – ćwiczymy matematykę</title>
-<meta name="version" content="1.23">
-<meta name="description" content="Matma – aplikacja do nauki matematyki dla dzieci: liczenie do 20, tabliczka mnożenia, działania w słupku.">
+<meta name="version" content="1.24">
+<meta name="description" content="Matma – aplikacja do nauki matematyki dla dzieci: liczenie do 20, tabliczka mnożenia, działania w słupku, ułamki.">
 <meta name="theme-color" content="#fbfcf7" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#18203a" media="(prefers-color-scheme: dark)">
 <link rel="manifest" href="manifest.webmanifest">
@@ -249,6 +249,57 @@ header .wrap{position:relative}
 .key.word{font-size:1.25rem}
 .key:disabled{opacity:.35;cursor:default}
 
+/* ---------- Ułamki ---------- */
+:root{--frac:#ffb74d;--frac2:#7cc4f2}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--frac:#b9782a;--frac2:#2f6f99}}
+.uk-play{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:32px;align-items:start;padding-top:6px}
+@media (max-width:1100px){.uk-play{grid-template-columns:1fr}}
+.uk-card{background:var(--sheet);box-shadow:var(--shadow);padding:44px 22px 22px;position:relative;display:flex;flex-direction:column;align-items:center;gap:14px;min-height:340px;transform:rotate(-.5deg);transition:background-color .2s;min-width:0}
+.uk-card::before{content:"";position:absolute;top:-14px;left:50%;width:130px;height:30px;transform:translateX(-50%) rotate(2deg);background:var(--tape)}
+.uk-card.ok{background:var(--good-soft)} .uk-card.bad{background:var(--bad-soft)}
+.uk-q{font-size:1.45rem;text-align:center;max-width:46ch}
+.uk-pic{max-width:100%;overflow-x:auto}
+.uk-svg{display:block;max-width:100%;height:auto;margin:0 auto}
+.uk-svg .p{fill:var(--sheet);stroke:var(--ink);stroke-width:2}
+.uk-svg .p.on{fill:var(--frac)} .uk-svg .p.on2{fill:var(--frac2)} .uk-svg .p.cut{fill:var(--frac);opacity:.3}
+.uk-svg .tap{cursor:pointer} .uk-svg .tap:not(.on):hover{fill:var(--hl)}
+.uk-svg .ax{stroke:var(--ink);stroke-width:3;stroke-linecap:round} .uk-svg .tk{stroke:var(--ink);stroke-width:2}
+.uk-svg text{font-family:var(--hand);fill:var(--ink);font-size:22px}
+.uk-svg .pt{fill:var(--red)} .uk-svg .hit{fill:transparent;cursor:pointer} .uk-svg .hit:hover{fill:var(--hl);opacity:.5}
+.uk-expr{font-size:clamp(2.2rem,6vw,3.6rem);display:flex;align-items:center;gap:.3em;flex-wrap:wrap;justify-content:center;line-height:1}
+.fr{display:inline-grid;text-align:center;vertical-align:middle;font-size:.8em;line-height:1.08;justify-items:stretch}
+.fr>*{padding:0 .1em}
+.fr>:first-child{border-bottom:.07em solid currentColor;padding-bottom:.05em;margin-bottom:.05em}
+.mix{display:inline-flex;align-items:center;gap:.1em}
+.uk-slot{display:inline-grid;place-items:center;min-width:1.3em;height:1.2em;border:2px solid var(--ink-soft);border-radius:8px 11px 7px 10px;background:var(--sheet);cursor:pointer;padding:0 .12em;margin:.06em 0;box-sizing:border-box}
+.uk-slot.act{border-color:var(--ink);background:var(--hl);color:var(--hl-ink)}
+.uk-slot.act:empty::after{content:"";width:3px;height:.8em;background:var(--hl-ink);animation:blink 1s steps(1) infinite}
+.uk-card.ok .uk-expr .uk-slot{border-color:var(--good);color:var(--good)} .uk-card.bad .uk-expr .uk-slot{border-color:var(--red);color:var(--red)}
+.uk-unit{font-size:.6em;color:var(--ink-soft)}
+.uk-fb{font-size:1.35rem;text-align:center;min-height:1.4em;max-width:52ch}
+.uk-fb .fr{font-size:.9em}
+.uk-card.ok .uk-fb{color:var(--good)} .uk-card.bad .uk-fb > b{color:var(--red)}
+.uk-fb .explain{display:block;font-size:1.2rem;color:var(--ink);margin-top:8px}
+.uk-fb .uk-ans{display:flex;justify-content:center;align-items:center;gap:.3em;flex-wrap:wrap;font-size:1.9rem;margin-top:6px;color:var(--good)}
+.uk-fb .uk-ans .uk-slot{border-color:var(--good);color:var(--good);cursor:default}
+.uk-rows{display:flex;flex-direction:column;gap:6px;align-items:center;margin-top:8px}
+.uk-rows>div{display:flex;align-items:center;gap:10px;font-size:1.5rem}
+.uk-rows>div>.fr{min-width:1.8em}
+.uk-col{font-family:"Courier New",monospace;font-size:1.4rem;line-height:1.25;text-align:right;display:inline-block;margin:6px auto 0;padding:4px 12px;border-left:2px dashed var(--ink-soft)}
+.uk-col u{text-decoration:none;border-top:2px solid var(--ink);display:inline-block}
+.numpad .key.wide{grid-column:1/-1;font-size:1.4rem}
+.numpad .key.sym{font-size:2.6rem}
+.numpad .key:disabled{opacity:.4;cursor:default}
+.uk-seg-group{margin-bottom:8px}
+@media (max-width:640px){
+  .uk-card{padding:32px 12px 14px;min-height:0;gap:8px}
+  .uk-q{font-size:1.15rem}
+  .uk-expr{font-size:clamp(1.8rem,10vw,2.6rem)}
+  .uk-fb{font-size:1.1rem}
+  .uk-fb .explain{font-size:1rem}
+  .uk-play{gap:12px}
+}
+
 /* Phones: header, stats, card and keypad must fit one screen without scrolling */
 @media (max-width:640px){
   header .wrap{min-height:0;gap:2px 10px;flex-wrap:wrap;padding-top:6px;padding-bottom:4px}
@@ -323,7 +374,7 @@ a.menu-item{color:inherit;text-decoration:none}
 <body>
 <header class="top">
   <div class="wrap">
-    <div class="brand"><span class="logo">×</span>Matma<span class="ver" title="Wersja 1.23">1.23</span></div>
+    <div class="brand"><span class="logo">×</span>Matma<span class="ver" title="Wersja 1.24">1.24</span></div>
     <div class="skb-slot" id="skb-slot"></div>
     <button class="menu-btn" id="menu-btn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="menu">
       <span class="menu-title" id="menu-title"></span>
@@ -333,6 +384,7 @@ a.menu-item{color:inherit;text-decoration:none}
       <button class="menu-item" type="button" data-tab="do20"><b>Liczę do 20</b><span>Dodawanie, odejmowanie i mnożenie z wynikiem do 20</span></button>
       <button class="menu-item" type="button" data-tab="fiszki"><b>Mnożenie i dzielenie</b><span>Fiszki z tabliczki mnożenia, wyniki do 100</span></button>
       <button class="menu-item" type="button" data-tab="slupek"><b>W słupku</b><span>Dodawanie, odejmowanie, mnożenie i dzielenie pisemne</span></button>
+      <button class="menu-item" type="button" data-tab="ulamki"><b>Ułamki</b><span>Ułamki zwykłe i dziesiętne, jak w 4 klasie</span></button>
       <button class="menu-item" type="button" data-tab="rzymskie"><b>Liczby rzymskie</b><span>Zamiana na rzymskie i z powrotem, do M (1000)</span></button>
       <a class="menu-item games" href="/naukagry/"><b>Gry ★</b><span>Wydaj gwiazdki na gry</span></a>
     </nav>
@@ -343,6 +395,7 @@ a.menu-item{color:inherit;text-decoration:none}
   <section id="tab-do20" class="tabpanel" aria-label="Liczę do 20" hidden></section>
   <section id="tab-fiszki" class="tabpanel" aria-label="Mnożenie i dzielenie" hidden></section>
   <section id="tab-rzymskie" class="tabpanel" aria-label="Liczby rzymskie" hidden></section>
+  <section id="tab-ulamki" class="tabpanel" aria-label="Ułamki" hidden></section>
   <section id="tab-slupek" class="tabpanel" aria-label="W słupku" hidden>
     <div class="layout">
       <aside class="panel settings" aria-label="Ustawienia słupków">
@@ -400,7 +453,7 @@ a.menu-item{color:inherit;text-decoration:none}
   </section>
 </main>
 
-<footer>Matma 1.23 · ucz się w swoim tempie · postęp zapisuje się w tej przeglądarce<br><span id="sum-slot"></span></footer>
+<footer>Matma 1.24 · ucz się w swoim tempie · postęp zapisuje się w tej przeglądarce<br><span id="sum-slot"></span></footer>
 <canvas id="confetti"></canvas>
 
 <script src="skarbonka.js"></script>
@@ -1506,6 +1559,726 @@ function Flashcards(cfg) {
   buildPad();
   renderSettings();
   newProblem();
+})();
+</script>
+<script>
+// ---------- Ułamki: fractions for grade 4 (podstawa programowa 2026, wymagania 1.17–1.28) ----------
+(() => {
+  const root = document.getElementById('tab-ulamki');
+  const LS = 'matma.ulamki.v1';
+  const SIZE = 10;                                 // tasks in a round = one star set
+  let st = { ex: 'czesc', lvl: 0, hist: {} };
+  try { st = { ...st, ...JSON.parse(localStorage.getItem(LS)) }; } catch (e) {}
+  if (!st.hist || typeof st.hist !== 'object') st.hist = {};
+  const save = () => { try { localStorage.setItem(LS, JSON.stringify(st)); } catch (e) {} };
+
+  // ---------- helpers ----------
+  const rnd = (lo, hi) => lo + Math.floor(Math.random() * (hi - lo + 1));
+  const pick = a => a[Math.floor(Math.random() * a.length)];
+  const range = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
+  const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = rnd(0, i); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const gcd = (a, b) => b ? gcd(b, a % b) : Math.abs(a);
+  const coprime = b => pick(range(1, b - 1).filter(a => gcd(a, b) === 1));
+  const two = (lo, hi) => { const a = rnd(lo, hi); let b; do b = rnd(lo, hi); while (b === a); return [a, b]; };
+  const eqFrac = (a, b, c, d) => b > 0 && a * d === b * c;
+  function plural(n, one, few, many) {
+    if (n === 1) return one;
+    const d = n % 10, t = n % 100;
+    return d >= 2 && d <= 4 && (t < 12 || t > 14) ? few : many;
+  }
+  const num = v => v === '' ? NaN : +v;
+  // decimals are kept as whole thousandths: 0,35 -> 350
+  const fmt = (t, places) => {
+    const i = Math.floor(t / 1000); let f = String(t % 1000).padStart(3, '0');
+    f = places === undefined ? f.replace(/0+$/, '') : f.slice(0, places).padEnd(places, '0');
+    return i + (f ? ',' + f : '');
+  };
+  const placesOf = t => t % 1000 === 0 ? 0 : t % 100 === 0 ? 1 : t % 10 === 0 ? 2 : 3;
+  function parseDec(s) {
+    s = String(s).replace('.', ',');
+    if (!/^\d*(,\d{0,3})?$/.test(s) || s === '' || s === ',') return NaN;
+    const [i, f = ''] = s.split(',');
+    return (+i || 0) * 1000 + +(f.padEnd(3, '0'));
+  }
+  const UNIT = { 10: ['dziesiąta', 'dziesiąte', 'dziesiątych'], 100: ['setna', 'setne', 'setnych'], 1000: ['tysięczna', 'tysięczne', 'tysięcznych'] };
+  const parts = (n, D) => `${n} ${plural(n, ...UNIT[D])}`;
+
+  // ---------- typesetting ----------
+  const fr = (a, b) => `<span class="fr"><span>${a}</span><span>${b}</span></span>`;
+  const mx = (w, a, b) => w === 0 || w === '0' ? fr(a, b) : `<span class="mix"><span>${w}</span>${fr(a, b)}</span>`;
+  const SYMH = { '<': '&lt;', '=': '=', '>': '&gt;' };
+
+  // ---------- pictures (inline SVG, colours from CSS) ----------
+  const svg = (w, h, body) => `<svg class="uk-svg" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" aria-hidden="true">${body}</svg>`;
+  const pcls = (on, tap) => 'p' + (on ? ' ' + (on === true ? 'on' : on) : '') + (tap ? ' tap' : '');
+  function pie(n, on, { r = 80, cx = r + 4, cy = r + 4, tap = false } = {}) {
+    if (n === 1) return `<circle class="${pcls(on(0), tap)}" ${tap ? 'data-seg="0"' : ''} cx="${cx}" cy="${cy}" r="${r}"/>`;
+    let out = '';
+    for (let i = 0; i < n; i++) {
+      const a0 = -Math.PI / 2 + 2 * Math.PI * i / n, a1 = a0 + 2 * Math.PI / n;
+      const p = a => `${(cx + r * Math.cos(a)).toFixed(1)} ${(cy + r * Math.sin(a)).toFixed(1)}`;
+      out += `<path class="${pcls(on(i), tap)}" ${tap ? `data-seg="${i}"` : ''} d="M${cx} ${cy}L${p(a0)}A${r} ${r} 0 0 1 ${p(a1)}Z"/>`;
+    }
+    return out;
+  }
+  function bar(n, on, { w = 360, h = 54, x = 4, y = 4, tap = false } = {}) {
+    let out = '';
+    for (let i = 0; i < n; i++) out += `<rect class="${pcls(on(i), tap)}" ${tap ? `data-seg="${i}"` : ''} x="${(x + i * w / n).toFixed(1)}" y="${y}" width="${(w / n).toFixed(1)}" height="${h}"/>`;
+    return out;
+  }
+  const pieSvg = (n, on, tap, r = 80) => svg(2 * r + 8, 2 * r + 8, pie(n, on, { r, tap }));
+  const barSvg = (n, on, tap, w = 360, h = 54) => svg(w + 8, h + 8, bar(n, on, { w, h, tap }));
+  function dotsSvg(n, on) {
+    const per = n > 6 ? Math.ceil(n / 2) : n, rows = Math.ceil(n / per);
+    let out = '';
+    for (let i = 0; i < n; i++) out += `<circle class="${pcls(on(i))}" cx="${26 + (i % per) * 48}" cy="${26 + Math.floor(i / per) * 48}" r="18"/>`;
+    return svg(per * 48 + 4, rows * 48 + 4, out);
+  }
+  const shapeSvg = (shape, n, on, tap) => shape === 'pie' ? pieSvg(n, on, tap) : shape === 'bar' ? barSvg(n, on, tap) : dotsSvg(n, on);
+  // `count` circles of n parts each, the first `total` parts shaded (mixed numbers)
+  function piesSvg(count, n, total) {
+    const r = 44; let out = '';
+    for (let j = 0; j < count; j++) out += pie(n, i => j * n + i < total, { r, cx: 4 + r + j * (2 * r + 14), cy: r + 4 });
+    return svg(count * (2 * r + 14) - 6, 2 * r + 8, out);
+  }
+  // number line: M steps; label(i) -> text or ''; mark = tick with the red point; tap = ticks can be tapped
+  function lineSvg(M, label, { mark = null, tap = false } = {}) {
+    const W = 640, x0 = 30, x1 = W - 30, y = 40, x = i => x0 + (x1 - x0) * i / M;
+    let out = `<line class="ax" x1="${x0 - 14}" y1="${y}" x2="${x1 + 14}" y2="${y}"/>`;
+    for (let i = 0; i <= M; i++) {
+      const t = label(i), h = t ? 14 : 9;
+      out += `<line class="tk" x1="${x(i)}" y1="${y - h}" x2="${x(i)}" y2="${y + h}"/>`;
+      if (t) out += `<text x="${x(i)}" y="${y + 40}" text-anchor="middle">${t}</text>`;
+    }
+    if (tap) for (let i = 0; i <= M; i++) out += `<rect class="hit" data-tick="${i}" x="${x(i) - Math.min(16, (x1 - x0) / M / 2)}" y="2" width="${Math.min(32, (x1 - x0) / M)}" height="${y + 18}" rx="6"/>`;
+    if (mark !== null) out += `<circle class="pt" cx="${x(mark)}" cy="${y}" r="9"/><path class="pt" d="M${x(mark) - 8} ${y - 30}h16l-8 12z"/>`;
+    return svg(W, 92, out);
+  }
+  const intLabels = per => i => i % per === 0 ? String(i / per) : '';
+  // two bars of the same length, one under the other (comparing, equal fractions, adding)
+  const barsRows = rows => `<div class="uk-rows">${rows.map(([lab, n, on]) => `<div>${lab}${barSvg(n, on, false, 300, 34)}</div>`).join('')}</div>`;
+
+  // ---------- task generators ----------
+  // A task: key (no repeats in a round), kind, title, q (prompt), pic(inp), expr(s, inp) with slots s(i),
+  // slots [{max, dec}], pad num|dec|choice|tap, check(inp), sol (slot values / choice / tap answer),
+  // note(inp) for a typical mistake, okNote(inp), explain (html), solPic (tap tasks)
+  const sameNote = (a, b) => ({ vals }) => (num(vals[0]) !== a || num(vals[1]) !== b) ? `To to samo co ${fr(a, b)}.` : '';
+  const choiceSlot = c => `<span class="uk-slot${phase === 'q' ? ' act' : ''}">${c ? SYMH[c] : '?'}</span>`;
+
+  const GEN = {
+    czesc(L) {
+      const n = pick(L ? range(2, 12) : [2, 3, 4, 5, 6, 8]), k = rnd(1, n - 1);
+      const shape = pick(['pie', 'bar', 'dots']), not = L && Math.random() < 0.4;
+      const set = new Set(L ? shuffle(range(0, n - 1)).slice(0, k) : range(0, k - 1));
+      const ans = not ? n - k : k;
+      return {
+        key: `czesc:${n}:${k}:${not}`, title: 'Jaka to część?',
+        q: `Jaka część ${shape === 'dots' ? 'kropek' : 'figury'} ${not ? '<b>nie</b> jest' : 'jest'} zamalowana?`,
+        pic: () => shapeSvg(shape, n, i => set.has(i)),
+        slots: [{ max: 2 }, { max: 2 }], pad: 'num', expr: s => fr(s(0), s(1)), sol: [ans, n],
+        check: ({ vals }) => eqFrac(num(vals[0]), num(vals[1]), ans, n),
+        okNote: sameNote(ans, n),
+        note: ({ vals }) => num(vals[0]) === n && num(vals[1]) === ans ? 'Odwrotnie! Pod kreską (mianownik) piszemy, na ile równych części podzielono całość.'
+          : num(vals[1]) === n - ans ? 'Mianownik to liczba <b>wszystkich</b> części.' : '',
+        explain: `Wszystkich części jest <b>${n}</b>, to mianownik (pod kreską). ${not ? 'Niezamalowanych' : 'Zamalowanych'} jest <b>${ans}</b>, to licznik (nad kreską).`,
+      };
+    },
+
+    zamaluj(L) {
+      let n, m = 1;
+      if (L && Math.random() < 0.6) { n = pick([2, 3, 4, 6]); m = pick([2, 3].filter(x => n * x <= 12)); }
+      else n = pick(L ? range(2, 12) : [2, 3, 4, 5, 6, 8]);
+      const k = rnd(1, n - 1), P = n * m, shape = pick(['pie', 'bar']), what = shape === 'pie' ? 'koła' : 'paska';
+      return {
+        key: `zam:${n}:${m}:${k}:${shape}`, title: 'Zamaluj',
+        q: `Zamaluj ${fr(k, n)} ${what}. Stukaj w kawałki.`,
+        pic: inp => shapeSvg(shape, P, i => inp.seg.has(i), true),
+        slots: [], pad: 'tap', sol: k * m, need: 'seg',
+        check: ({ seg }) => seg.size === k * m,
+        note: ({ seg }) => m > 1 && seg.size === k ? `Kawałków jest ${P}, a nie ${n}: każda ${fr(1, n)} to ${m} kawałki.` : '',
+        solPic: () => shapeSvg(shape, P, i => i < k * m),
+        explain: m > 1
+          ? `${shape === 'pie' ? 'Koło' : 'Pasek'} ma ${P} kawałków, więc ${fr(1, n)} to ${m} kawałki. ${fr(k, n)} to ${k} · ${m} = <b>${k * m}</b> ${plural(k * m, 'kawałek', 'kawałki', 'kawałków')}.`
+          : `Całość ma ${n} równych części. ${fr(k, n)} to <b>${k}</b> z nich.`,
+      };
+    },
+
+    porownaj(L) {
+      const t = pick(L ? ['den', 'num', 'eq', 'one'] : ['den', 'den', 'num']);
+      let a, b, c, d, explain, rows = null;
+      if (t === 'den') { b = d = rnd(3, L ? 12 : 10); [a, c] = two(1, L ? b + 3 : b - 1); }
+      if (t === 'num') { a = c = rnd(1, L ? 5 : 3); [b, d] = two(a + 1, L ? 12 : 10); }
+      if (t === 'eq') { b = rnd(2, 6); a = coprime(b); const m = rnd(2, 4); c = a * m; d = b * m; if (Math.random() < 0.5) [a, b, c, d] = [c, d, a, b]; }
+      if (t === 'one') { b = rnd(2, 10); a = pick([rnd(1, b - 1), b, rnd(b + 1, 2 * b - 1)]); c = d = 1; }
+      const v = a * d - c * b, ans = v < 0 ? '<' : v > 0 ? '>' : '=';
+      const left = fr(a, b), right = t === 'one' ? '1' : fr(c, d);
+      if (t === 'den') {
+        explain = `Oba ułamki mają mianownik ${b}: kawałki są tej samej wielkości. ${a} ${plural(a, 'kawałek', 'kawałki', 'kawałków')} to ${a > c ? 'więcej' : 'mniej'} niż ${c}.`;
+        if (a <= b && c <= b) rows = [[left, b, i => i < a], [right, d, i => i < c]];
+      }
+      if (t === 'num') {
+        explain = `Oba ułamki mają licznik ${a}. Im większy mianownik, tym mniejsze kawałki: ${fr(1, Math.max(b, d))} to mniej niż ${fr(1, Math.min(b, d))}.`;
+        rows = [[left, b, i => i < a], [right, d, i => i < c]];
+      }
+      if (t === 'eq') {
+        const [sa, sb, ba, bb] = a < c ? [a, b, c, d] : [c, d, a, b];
+        explain = `${fr(ba, bb)} = ${fr(sa, sb)}, bo licznik i mianownik ${fr(sa, sb)} pomnożono przez ${ba / sa}. Paski są tej samej długości.`;
+        rows = [[left, b, i => i < a], [right, d, i => i < c]];
+      }
+      if (t === 'one') explain = a === b ? `Licznik równy mianownikowi: ${fr(a, b)} to cała jedność, czyli 1.`
+        : a < b ? `Licznik mniejszy od mianownika: ${fr(a, b)} to mniej niż cała jedność (${fr(b, b)} = 1).`
+        : `Licznik większy od mianownika: ${fr(a, b)} to więcej niż cała jedność (${fr(b, b)} = 1).`;
+      return {
+        key: `por:${a}/${b}:${c}/${d}`, title: 'Porównaj',
+        q: 'Który ułamek jest większy? Wybierz znak.',
+        expr: (s, inp) => `${left} ${choiceSlot(inp.choice)} ${right}`,
+        slots: [], pad: 'choice', sol: ans,
+        check: ({ choice }) => choice === ans,
+        explain: explain + (rows ? barsRows(rows) : ''),
+      };
+    },
+
+    rozszerz(L) {
+      const t = pick(L ? ['extN', 'extD', 'redN', 'redD', 'low', 'low'] : ['extN', 'extD', 'redN', 'redD']);
+      const b = rnd(2, L ? 10 : 6), a = coprime(b), m = rnd(2, L ? 6 : 4), A = a * m, B = b * m;
+      const ext = t.startsWith('ext');
+      const T = {
+        extN: [s => `${fr(a, b)} = ${fr(s(0), B)}`, [A]], extD: [s => `${fr(a, b)} = ${fr(A, s(0))}`, [B]],
+        redN: [s => `${fr(A, B)} = ${fr(s(0), b)}`, [a]], redD: [s => `${fr(A, B)} = ${fr(a, s(0))}`, [b]],
+        low: [s => `${fr(A, B)} = ${fr(s(0), s(1))}`, [a, b]],
+      }[t];
+      const why = ext ? `${fr(a, b)} = ${fr(`${a} · ${m}`, `${b} · ${m}`)} = ${fr(A, B)}. Licznik i mianownik mnożymy przez tę samą liczbę.`
+        : `${fr(A, B)} = ${fr(`${A} : ${m}`, `${B} : ${m}`)} = ${fr(a, b)}. Licznik i mianownik dzielimy przez tę samą liczbę.`;
+      return {
+        key: `roz:${t}:${a}/${b}:${m}`, title: ext ? 'Rozszerz' : 'Skróć',
+        q: t === 'low' ? 'Skróć ułamek tak bardzo, jak się da.' : ext ? 'Rozszerz ułamek: wpisz brakującą liczbę.' : 'Skróć ułamek: wpisz brakującą liczbę.',
+        slots: T[1].map(() => ({ max: 3 })), pad: 'num', expr: T[0], sol: T[1],
+        check: ({ vals }) => T[1].every((x, i) => num(vals[i]) === x),
+        note: ({ vals }) => {
+          const v = num(vals[0]);
+          if (t === 'extN' && v === a) return 'Rozszerzając, mnożymy przez tę samą liczbę <b>i</b> mianownik, <b>i</b> licznik.';
+          if (t === 'extD' && v === b) return 'Mianownik też trzeba pomnożyć, tak jak licznik.';
+          if (t === 'low' && eqFrac(v, num(vals[1]), a, b)) return 'Dobrze, ale ten ułamek da się jeszcze skrócić.';
+          return '';
+        },
+        explain: (t === 'low' ? `${A} i ${B} dzielą się przez ${m}. ` : '') + why + (B <= 30 ? barsRows([[fr(a, b), b, i => i < a], [fr(A, B), B, i => i < A]]) : ''),
+      };
+    },
+
+    mieszane(L) {
+      const n = rnd(2, L ? 10 : 5), w = rnd(1, L ? 5 : 3), r = rnd(1, n - 1), N = w * n + r, toMix = Math.random() < 0.5;
+      const pic = L ? null : () => piesSvg(w + 1, n, N);
+      return {
+        key: `mie:${toMix}:${w}:${r}/${n}`, title: 'Liczby mieszane',
+        q: toMix ? 'Zamień ułamek na liczbę mieszaną.' : 'Zamień liczbę mieszaną na ułamek.',
+        pic,
+        slots: toMix ? [{ max: 2 }, { max: 2 }, { max: 2 }] : [{ max: 3 }, { max: 2 }], pad: 'num',
+        expr: toMix ? s => `${fr(N, n)} = <span class="mix">${s(0)}${fr(s(1), s(2))}</span>` : s => `${mx(w, r, n)} = ${fr(s(0), s(1))}`,
+        sol: toMix ? [w, r, n] : [N, n],
+        check: ({ vals }) => toMix ? num(vals[0]) === w && eqFrac(num(vals[1]), num(vals[2]), r, n) : eqFrac(num(vals[0]), num(vals[1]), N, n),
+        okNote: toMix ? ({ vals }) => num(vals[2]) !== n ? `To to samo co ${mx(w, r, n)}.` : '' : sameNote(N, n),
+        note: ({ vals }) => {
+          const v = num(vals[0]);
+          if (!toMix && v === w * n) return 'Do całości trzeba jeszcze dodać licznik.';
+          if (!toMix && v === w + r) return 'Najpierw pomnóż całości przez mianownik: w każdej całości jest ' + fr(n, n) + '.';
+          if (toMix && v === Math.floor(N / n) && num(vals[1]) !== r) return `Całości się zgadzają. Ile kawałków zostaje? ${N} − ${w} · ${n}.`;
+          return '';
+        },
+        explain: (toMix ? `${N} : ${n} = ${w} reszty ${r}, czyli ${w} ${plural(w, 'całość', 'całości', 'całości')} i ${fr(r, n)}.`
+          : `W jednej całości jest ${fr(n, n)}. ${w} · ${n} + ${r} = ${N}, więc ${mx(w, r, n)} = ${fr(N, n)}.`)
+          + (w + 1 <= 6 ? `<div class="uk-rows">${piesSvg(w + 1, n, N)}</div>` : ''),
+      };
+    },
+
+    dodaj(L) {
+      const add = Math.random() < 0.5, sg = add ? '+' : '−';
+      if (!L) {
+        const n = rnd(3, 12);
+        let a, b;
+        if (add) { a = rnd(1, n - 2); b = rnd(1, n - 1 - a); } else { a = rnd(2, n - 1); b = rnd(1, a - 1); }
+        const res = add ? a + b : a - b;
+        return {
+          key: `dod:${a}${sg}${b}/${n}`, title: add ? 'Dodawanie' : 'Odejmowanie', q: 'Oblicz.',
+          slots: [{ max: 2 }, { max: 2 }], pad: 'num', expr: s => `${fr(a, n)} ${sg} ${fr(b, n)} = ${fr(s(0), s(1))}`, sol: [res, n],
+          check: ({ vals }) => eqFrac(num(vals[0]), num(vals[1]), res, n),
+          okNote: sameNote(res, n),
+          note: ({ vals }) => add && num(vals[1]) === 2 * n ? `Mianowników nie dodajemy! Kawałki dalej są tej samej wielkości (${fr(1, n)}), dodajemy tylko liczniki.`
+            : !add && num(vals[1]) === 0 ? 'Mianowników nie odejmujemy, mianownik zostaje ten sam.' : '',
+          explain: `Mianownik zostaje ${n}, bo kawałki są tej samej wielkości. ${add ? 'Dodajemy' : 'Odejmujemy'} liczniki: ${a} ${sg} ${b} = <b>${res}</b>.`
+            + barsRows([[fr(res, n), n, add ? i => i < a ? true : i < a + b ? 'on2' : false : i => i < res ? true : i < a ? 'cut' : false]]),
+        };
+      }
+      // liczby mieszane: 2 1/3 − 2/3, 2 3/7 + 2 6/7
+      let n, w1, r1, w2, r2, X, Y, R;
+      do {
+        n = rnd(3, 9); w1 = rnd(1, 3); r1 = rnd(0, n - 1); w2 = rnd(0, 2); r2 = rnd(1, n - 1);
+        X = w1 * n + r1; Y = w2 * n + r2; R = add ? X + Y : X - Y;
+      } while (R <= n || R % n === 0);
+      const W = Math.floor(R / n), r = R % n;
+      const term = (w, x) => w && x ? mx(w, x, n) : w ? String(w) : fr(x, n);
+      let explain;
+      if (add) explain = `Całości: ${w1} + ${w2} = ${w1 + w2}. Ułamki: ${fr(r1, n)} + ${fr(r2, n)} = ${fr(r1 + r2, n)}`
+        + (r1 + r2 >= n ? ` = 1 i ${fr(r1 + r2 - n, n)}` : '') + `. Razem ${mx(W, r, n)}.`;
+      else if (r1 >= r2) explain = `Całości: ${w1} − ${w2} = ${w1 - w2}. Ułamki: ${fr(r1, n)} − ${fr(r2, n)} = ${fr(r1 - r2, n)}. Razem ${mx(W, r, n)}.`;
+      else explain = `${fr(r1, n)} to mniej niż ${fr(r2, n)}, więc jedną całość zamieniamy na ${fr(n, n)}: ${term(w1, r1)} = ${mx(w1 - 1, r1 + n, n)}. `
+        + `Teraz całości: ${w1 - 1} − ${w2} = ${w1 - 1 - w2}, ułamki: ${fr(r1 + n, n)} − ${fr(r2, n)} = ${fr(r1 + n - r2, n)}. Razem ${mx(W, r, n)}.`;
+      return {
+        key: `dod:${X}${sg}${Y}/${n}`, title: add ? 'Dodawanie' : 'Odejmowanie', q: 'Oblicz. Wynik zapisz jako liczbę mieszaną.',
+        slots: [{ max: 2 }, { max: 2 }, { max: 2 }], pad: 'num',
+        expr: s => `${term(w1, r1)} ${sg} ${term(w2, r2)} = <span class="mix">${s(0)}${fr(s(1), s(2))}</span>`, sol: [W, r, n],
+        check: ({ vals }) => num(vals[0]) === W && eqFrac(num(vals[1]), num(vals[2]), r, n),
+        okNote: ({ vals }) => num(vals[2]) !== n ? `To to samo co ${mx(W, r, n)}.` : '',
+        note: ({ vals }) => {
+          const [a, b, c] = vals.map(num);
+          if (c > 0 && (a * c + b) * n === R * c) return 'Wynik się zgadza, ale część ułamkowa ma być mniejsza od 1: zamień ją na całości.';
+          if (c === 2 * n) return 'Mianowników nie dodajemy!';
+          return '';
+        },
+        explain,
+      };
+    },
+
+    os(L) {
+      const units = L ? pick([2, 3]) : 1, n = pick(L ? [2, 3, 4, 5] : [2, 3, 4, 5, 6, 8, 10]);
+      let k; do k = rnd(1, units * n - 1); while (k % n === 0);
+      const read = Math.random() < 0.5, M = units * n, lab = intLabels(n);
+      const asMix = L && k > n && Math.random() < 0.5;
+      const target = asMix ? mx(Math.floor(k / n), k % n, n) : fr(k, n);
+      const explain = `Każdą jedność podzielono na ${n} równych części, każda kreska to ${fr(1, n)}. `
+        + `Od zera odliczamy ${k} ${plural(k, 'kreskę', 'kreski', 'kresek')}: ${fr(k, n)}` + (k > n ? ` = ${mx(Math.floor(k / n), k % n, n)}` : '') + '.';
+      if (read) return {
+        key: `os:r:${k}/${n}:${units}`, title: 'Oś liczbowa',
+        q: 'Jaki ułamek zaznaczono na osi?' + (k > n ? ' Zapisz go jako ułamek niewłaściwy.' : ''),
+        pic: () => lineSvg(M, lab, { mark: k }),
+        slots: [{ max: 2 }, { max: 2 }], pad: 'num', expr: s => fr(s(0), s(1)), sol: [k, n],
+        check: ({ vals }) => eqFrac(num(vals[0]), num(vals[1]), k, n),
+        okNote: sameNote(k, n),
+        note: ({ vals }) => num(vals[1]) === M && units > 1 ? `Mianownik mówi, na ile części podzielono <b>jedną</b> całość (od 0 do 1), a nie całą oś.` : '',
+        explain,
+      };
+      return {
+        key: `os:m:${k}/${n}:${units}`, title: 'Oś liczbowa',
+        q: `Zaznacz na osi ${target}. Stuknij w kreskę.`,
+        pic: inp => lineSvg(M, lab, { mark: inp.tick, tap: true }),
+        slots: [], pad: 'tap', sol: k, need: 'tick',
+        check: ({ tick }) => tick === k,
+        solPic: () => lineSvg(M, lab, { mark: k }),
+        explain,
+      };
+    },
+
+    // ---------- ułamki dziesiętne ----------
+    dzapis(L) {
+      const t = pick(L ? ['f2d', 'f2d', 'd2f', 'low'] : ['f2d', 'd2f']);
+      if (t === 'low') {
+        let D, n, g;
+        do { D = pick([10, 100]); n = rnd(1, D - 1); g = gcd(n, D); } while (g === 1 || n % 10 === 0 && D === 100);
+        const t1 = n * 1000 / D, a = n / g, b = D / g;
+        return {
+          key: `dz:low:${n}/${D}`, title: 'Zapis dziesiętny', q: 'Zapisz jako ułamek zwykły, skrócony tak bardzo, jak się da.',
+          slots: [{ max: 3 }, { max: 3 }], pad: 'num', expr: s => `${fmt(t1)} = ${fr(s(0), s(1))}`, sol: [a, b],
+          check: ({ vals }) => num(vals[0]) === a && num(vals[1]) === b,
+          note: ({ vals }) => eqFrac(num(vals[0]), num(vals[1]), a, b) ? 'Dobrze, ale ten ułamek da się jeszcze skrócić.' : '',
+          explain: `${fmt(t1)} to ${parts(n, D)}: ${fr(n, D)} = ${fr(a, b)} (dzielimy licznik i mianownik przez ${g}).`,
+        };
+      }
+      const D = pick(L ? [10, 100, 1000] : [10, 100]);
+      let n; do n = rnd(1, L ? 5 * D : D - 1); while (n % 10 === 0);
+      const t1 = n * 1000 / D, z = String(D).length - 1, s = fmt(t1);
+      if (t === 'f2d') return {
+        key: `dz:f2d:${n}/${D}`, title: 'Zapis dziesiętny', q: 'Zapisz jako ułamek dziesiętny.',
+        slots: [{ max: 6, dec: true }], pad: 'dec', expr: sl => `${fr(n, D)} = ${sl(0)}`, sol: [s],
+        check: ({ vals }) => parseDec(vals[0]) === t1,
+        note: ({ vals }) => {
+          const v = parseDec(vals[0]), dn = String(n).length;
+          return dn < z && v === n * 1000 / 10 ** dn ? `Po przecinku mają być ${z} ${plural(z, 'cyfra', 'cyfry', 'cyfr')}, bo mianownik ${D} ma ${z} ${plural(z, 'zero', 'zera', 'zer')}. Brakujące miejsca wypełnij zerami.` : '';
+        },
+        explain: `Mianownik ${D} ma ${z} ${plural(z, 'zero', 'zera', 'zer')}, więc po przecinku piszemy ${z} ${plural(z, 'cyfrę', 'cyfry', 'cyfr')}: ${fr(n, D)} = <b>${s}</b>.`,
+      };
+      return {
+        key: `dz:d2f:${n}/${D}`, title: 'Zapis dziesiętny', q: 'Zapisz jako ułamek zwykły.',
+        slots: [{ max: 4 }], pad: 'num', expr: sl => `${s} = ${fr(sl(0), D)}`, sol: [n],
+        check: ({ vals }) => num(vals[0]) === n,
+        explain: `${z} ${plural(z, 'cyfra', 'cyfry', 'cyfr')} po przecinku, więc mianownik ${D}. ${s} to ${parts(n, D)}: ${fr(n, D)}.`,
+      };
+    },
+
+    dporownaj(L) {
+      const val = () => { const p = rnd(1, L ? 3 : 2); return rnd(0, L ? 3 : 1) * 1000 + rnd(1, 10 ** p - 1) * 10 ** (3 - p); };
+      let a = val(), b;
+      const r = Math.random();
+      if (L && r < 0.25) b = a;                                            // 0,3 = 0,30 (shown with extra zeros)
+      else if (r < 0.6) { b = val(); b = Math.floor(a / 1000) * 1000 + b % 1000; } // same whole part
+      else b = val();
+      if (a === b && !(L && r < 0.25)) b = a + 10;
+      const showB = a === b ? fmt(b, Math.min(3, placesOf(b) + 1)) : fmt(b);
+      const ans = a < b ? '<' : a > b ? '>' : '=', P = Math.max(placesOf(a), placesOf(b), 1), U = 10 ** P;
+      const A = a / 10 ** (3 - P), B = b / 10 ** (3 - P);
+      return {
+        key: `dp:${a}:${b}`, title: 'Porównaj', q: 'Która liczba jest większa? Wybierz znak.',
+        expr: (s, inp) => `${fmt(a)} ${choiceSlot(inp.choice)} ${showB}`, slots: [], pad: 'choice', sol: ans,
+        check: ({ choice }) => choice === ans,
+        explain: `Dopisujemy zera, żeby po przecinku było tyle samo cyfr: ${fmt(a, P)} i ${fmt(b, P)}. `
+          + `Teraz porównujemy jak liczby naturalne: ${parts(A, U)} ${SYMH[ans]} ${parts(B, U)}.`,
+      };
+    },
+
+    jednostki(L) {
+      const [U, u, base] = pick(L ? [['zł', 'gr', 100], ['m', 'cm', 100], ['kg', 'g', 1000], ['km', 'm', 1000]] : [['zł', 'gr', 100], ['m', 'cm', 100]]);
+      const w = rnd(0, 9);
+      let s = Math.random() < 0.4 ? rnd(1, 9) : rnd(10, base - 1);
+      if (base === 1000 && Math.random() < 0.3) s = rnd(10, 99);
+      const t1 = w * 1000 + s * 1000 / base, dec = fmt(t1), one = fmt(1000 / base);
+      const toDec = Math.random() < 0.6;
+      const why = `1 ${U} = ${base} ${u}, więc 1 ${u} = ${one} ${U}.`;
+      if (toDec) return {
+        key: `jed:d:${U}:${t1}`, title: 'Jednostki', q: `Zapisz w ${U === 'zł' ? 'złotych' : U === 'm' ? 'metrach' : U === 'kg' ? 'kilogramach' : 'kilometrach'}.`,
+        slots: [{ max: 6, dec: true }], pad: 'dec',
+        expr: sl => `${w ? `${w} <span class="uk-unit">${U}</span> ` : ''}${s} <span class="uk-unit">${u}</span> = ${sl(0)} <span class="uk-unit">${U}</span>`, sol: [dec],
+        check: ({ vals }) => parseDec(vals[0]) === t1,
+        note: ({ vals }) => {
+          const v = parseDec(vals[0]), ds = String(s).length;
+          return v === w * 1000 + s * 1000 / 10 ** ds && 10 ** ds !== base ? `${s} ${u} to ${fmt(s * 1000 / base)} ${U}, a nie ${fmt(s * 1000 / 10 ** ds)} ${U}.` : '';
+        },
+        explain: `${why} ${s} ${u} = ${fmt(s * 1000 / base)} ${U}, razem <b>${dec} ${U}</b>.`,
+      };
+      return {
+        key: `jed:t:${U}:${t1}`, title: 'Jednostki', q: `Zamień na ${U} i ${u}.`,
+        slots: [{ max: 1 }, { max: 3 }], pad: 'num',
+        expr: sl => `${dec} <span class="uk-unit">${U}</span> = ${sl(0)} <span class="uk-unit">${U}</span> ${sl(1)} <span class="uk-unit">${u}</span>`, sol: [w, s],
+        check: ({ vals }) => num(vals[0]) === w && num(vals[1]) === s,
+        note: ({ vals }) => num(vals[0]) === w && [10, 100].some(m => num(vals[1]) * m === s) ? `${fmt(s * 1000 / base)} ${U} to ${s} ${u}, bo 1 ${U} = ${base} ${u}.` : '',
+        explain: `${why} ` + (w ? `${dec} ${U} = ${w} ${U} i ${fmt(s * 1000 / base)} ${U}, a ${fmt(s * 1000 / base)} ${U} = <b>${s} ${u}</b>.` : `${dec} ${U} = <b>${s} ${u}</b>, więc ${dec} ${U} = 0 ${U} ${s} ${u}.`),
+      };
+    },
+
+    ddodaj(L) {
+      const add = Math.random() < 0.5, sg = add ? '+' : '−';
+      let a, b;
+      if (!L) {
+        do { a = rnd(1, 40) * 100; b = rnd(1, 40) * 100; if (!add && b > a) [a, b] = [b, a]; } while (a === b || a % 1000 === 0 || b % 1000 === 0);
+        const r = add ? a + b : a - b;
+        return {
+          key: `dd:${a}${sg}${b}`, title: add ? 'Dodawanie' : 'Odejmowanie', q: 'Oblicz w pamięci.',
+          slots: [{ max: 6, dec: true }], pad: 'dec', expr: s => `${fmt(a)} ${sg} ${fmt(b)} = ${s(0)}`, sol: [fmt(r)],
+          check: ({ vals }) => parseDec(vals[0]) === r,
+          explain: `${parts(a / 100, 10)} ${sg} ${parts(b / 100, 10)} = ${parts(r / 100, 10)}, czyli <b>${fmt(r)}</b>.`,
+        };
+      }
+      const val = p => rnd(0, 9) * 1000 + rnd(1, 10 ** p - 1) * 10 ** (3 - p);
+      let pa, pb;
+      do { pa = rnd(1, 2); pb = rnd(1, 2); a = val(pa); b = val(pb); if (!add && b > a) [a, b, pa, pb] = [b, a, pb, pa]; }
+      while (a === b || placesOf(a) !== pa || placesOf(b) !== pb || (!add && a - b < 10));
+      const r = add ? a + b : a - b, P = Math.max(pa, pb);
+      // typical slip: digits aligned to the right instead of comma under comma
+      const digits = x => +fmt(x).replace(',', '');
+      const naive = pa !== pb ? (add ? digits(a) + digits(b) : digits(a) - digits(b)) * 10 ** (3 - P) : null;
+      const col = [fmt(a, P), fmt(b, P), fmt(r, P)], wd = Math.max(...col.map(x => x.length)) + 2;
+      const pad = x => x.padStart(wd).replace(/ /g, '&nbsp;');
+      return {
+        key: `dd:${a}${sg}${b}`, title: add ? 'Dodawanie' : 'Odejmowanie', q: 'Oblicz. Możesz liczyć w słupku na kartce.',
+        slots: [{ max: 6, dec: true }], pad: 'dec', expr: s => `${fmt(a)} ${sg} ${fmt(b)} = ${s(0)}`, sol: [fmt(r)],
+        check: ({ vals }) => parseDec(vals[0]) === r,
+        note: ({ vals }) => naive !== null && parseDec(vals[0]) === naive ? 'Przecinek pod przecinkiem! Dopisz zero na końcu, żeby po przecinku było tyle samo cyfr.' : '',
+        explain: `Przecinek pod przecinkiem, brakujące miejsca wypełniamy zerami:<br><span class="uk-col">${pad(col[0])}<br>${sg}${pad(col[1]).slice(6)}<br><u>${pad(col[2])}</u></span>`,
+      };
+    },
+
+    dos(L) {
+      const hund = L && Math.random() < 0.5, read = Math.random() < 0.5;
+      let M, label, start, step, k;
+      if (hund) { start = rnd(0, 19) * 100; step = 10; M = 10; label = i => i === 0 ? fmt(start) : i === 10 ? fmt(start + 100) : ''; }
+      else { const units = L ? 2 : 1; start = 0; step = 100; M = 10 * units; label = i => i % 10 === 0 ? String(i / 10) : ''; }
+      do k = rnd(1, M - 1); while (k % 10 === 0 && !hund);
+      const v = start + k * step;
+      const explain = hund
+        ? `Od ${fmt(start)} do ${fmt(start + 100)} jest 10 równych części, każda to 0,01. Od ${fmt(start)} odliczamy ${k} ${plural(k, 'kreskę', 'kreski', 'kresek')}: <b>${fmt(v)}</b>.`
+        : `Każdą jedność podzielono na 10 równych części, każda kreska to 0,1. Od zera odliczamy ${k} ${plural(k, 'kreskę', 'kreski', 'kresek')}: <b>${fmt(v)}</b>.`;
+      if (read) return {
+        key: `dos:r:${v}:${hund}`, title: 'Oś liczbowa', q: 'Jaką liczbę zaznaczono na osi?',
+        pic: () => lineSvg(M, label, { mark: k }),
+        slots: [{ max: 5, dec: true }], pad: 'dec', expr: s => s(0), sol: [fmt(v)],
+        check: ({ vals }) => parseDec(vals[0]) === v,
+        explain,
+      };
+      return {
+        key: `dos:m:${v}:${hund}`, title: 'Oś liczbowa', q: `Zaznacz na osi liczbę <b>${fmt(v)}</b>. Stuknij w kreskę.`,
+        pic: inp => lineSvg(M, label, { mark: inp.tick, tap: true }),
+        slots: [], pad: 'tap', sol: k, need: 'tick',
+        check: ({ tick }) => tick === k,
+        solPic: () => lineSvg(M, label, { mark: k }),
+        explain,
+      };
+    },
+  };
+  const ZW = ['czesc', 'zamaluj', 'porownaj', 'rozszerz', 'mieszane', 'dodaj', 'os'];
+  const DZ = ['dzapis', 'dporownaj', 'jednostki', 'ddodaj', 'dos'];
+  const LEVEL_HINT = {
+    czesc: ['Koło, pasek albo kropki, mianowniki do 8.', 'Mianowniki do 12, kawałki porozrzucane, czasem pytanie o część niezamalowaną.'],
+    zamaluj: ['Tyle kawałków, ile wynosi mianownik.', 'Czasem kawałków jest 2 albo 3 razy więcej niż w mianowniku.'],
+    porownaj: ['Ten sam mianownik albo ten sam licznik.', 'Do tego ułamki równe i porównywanie z 1.'],
+    rozszerz: ['Brakująca liczba, mnożymy albo dzielimy przez 2–4.', 'Większe liczby i skracanie do końca (postać nieskracalna).'],
+    mieszane: ['Mianowniki do 5, z obrazkiem.', 'Mianowniki do 10, bez obrazka.'],
+    dodaj: ['Ten sam mianownik, wynik mniejszy od 1.', 'Liczby mieszane, czasem trzeba rozmienić całość.'],
+    os: ['Oś od 0 do 1.', 'Oś do 2 albo 3, ułamki większe od 1.'],
+    dzapis: ['Mianowniki 10 i 100.', 'Także 1000, liczby większe od 1 i skracanie.'],
+    dporownaj: ['Jedna albo dwie cyfry po przecinku.', 'Do trzech cyfr po przecinku, także liczby równe.'],
+    jednostki: ['Złote i grosze, metry i centymetry.', 'Do tego kilogramy i gramy, kilometry i metry.'],
+    ddodaj: ['Jedna cyfra po przecinku, w pamięci.', 'Różna liczba cyfr po przecinku.'],
+    dos: ['Oś od 0 do 1, co 0,1.', 'Oś do 2 albo części setne.'],
+    zw: ['Wszystkie ćwiczenia z ułamków zwykłych na zmianę.', 'Wszystkie ćwiczenia z ułamków zwykłych na zmianę.'],
+    dz: ['Wszystkie ćwiczenia z ułamków dziesiętnych na zmianę.', 'Wszystkie ćwiczenia z ułamków dziesiętnych na zmianę.'],
+  };
+
+  // ---------- page ----------
+  const seg = (id, items) => `<div class="seg" data-id="${id}">${items.map(([v, l]) => `<button type="button" data-v="${v}">${l}</button>`).join('')}</div>`;
+  root.innerHTML = `
+    <div class="layout">
+      <aside class="panel settings" aria-label="Ustawienia ułamków">
+        <h2>Ustawienia</h2>
+        <div class="field">
+          <span class="label">Ułamki zwykłe</span>
+          ${seg('ex-zw', [['czesc', 'Jaka to część?'], ['zamaluj', 'Zamaluj'], ['porownaj', 'Porównaj'], ['rozszerz', 'Rozszerz i skróć'], ['mieszane', 'Liczby mieszane'], ['dodaj', 'Dodaj i odejmij'], ['os', 'Oś liczbowa'], ['zw', 'Wszystko']])}
+        </div>
+        <div class="field">
+          <span class="label">Ułamki dziesiętne</span>
+          ${seg('ex-dz', [['dzapis', 'Zapis dziesiętny'], ['dporownaj', 'Porównaj'], ['jednostki', 'zł, m, kg'], ['ddodaj', 'Dodaj i odejmij'], ['dos', 'Oś liczbowa'], ['dz', 'Wszystko']])}
+        </div>
+        <div class="field">
+          <span class="label">Poziom</span>
+          ${seg('lvl', [['0', 'Łatwiej'], ['1', 'Trudniej']])}
+          <p class="hint" data-id="lvl-hint"></p>
+          <p class="hint" data-id="hist"></p>
+        </div>
+        <div class="field">
+          <button class="btn primary small" type="button" data-id="new">Nowa runda ↻</button>
+        </div>
+      </aside>
+      <div class="stage">
+        <div class="stats">
+          <div class="stat ok"><b data-id="s-ok">0</b><span>Dobrze</span></div>
+          <div class="stat bad"><b data-id="s-bad">0</b><span>Do poprawy</span></div>
+          <div class="stat streak"><b data-id="s-streak">0</b><span>Seria</span></div>
+          <div class="stat"><b data-id="s-left">0</b><span>Zostało</span></div>
+        </div>
+        <div class="uk-play" data-id="play">
+          <div class="uk-card" data-id="card" aria-live="polite">
+            <span class="badge" data-id="badge"></span>
+            <span class="badge retry hidden" data-id="retry">Jeszcze raz</span>
+            <div class="uk-q" data-id="q"></div>
+            <div class="uk-pic" data-id="pic"></div>
+            <div class="uk-expr" data-id="expr"></div>
+            <div class="uk-fb" data-id="fb"></div>
+          </div>
+          <div class="numpad" data-id="pad" aria-label="Klawiatura"></div>
+        </div>
+        <div data-id="summary" class="panel summary hidden"></div>
+      </div>
+    </div>`;
+  const $ = id => root.querySelector(`[data-id="${id}"]`);
+
+  // ---------- round ----------
+  const PRAISE = ['Brawo!', 'Super!', 'Świetnie!', 'Tak jest!', 'Doskonale!', 'Ekstra!', 'Dobrze!'];
+  const LOCK = 2500;   // after a wrong answer "Dalej" waits a moment, so the explanation gets read
+  let R = null, T = null, phase = 'q', inp = null, act = 0, msg = '', nextTimer = null, lockUntil = 0, lockTimer = null;
+
+  function makeTask() {
+    const kinds = st.ex === 'zw' ? ZW : st.ex === 'dz' ? DZ : [st.ex];
+    let t, kind;
+    for (let i = 0; i < 40; i++) { kind = pick(kinds); t = GEN[kind](st.lvl); if (!R.keys.has(t.key)) break; }
+    R.keys.add(t.key);
+    return { ...t, kind };
+  }
+
+  function newRound() {
+    clearTimeout(nextTimer); clearInterval(lockTimer);
+    R = { queue: [], ok: 0, bad: 0, streak: 0, best: 0, epoch: null, paid: false, keys: new Set(), missed: [] };
+    for (let i = 0; i < SIZE; i++) R.queue.push(makeTask());
+    if (SKB) SKB.newSet();
+    $('summary').classList.add('hidden');
+    $('play').classList.remove('hidden');
+    show();
+  }
+
+  function show() {
+    T = R.queue[0]; phase = 'q'; act = 0; msg = '';
+    inp = { vals: T.slots.map(() => ''), choice: null, seg: new Set(), tick: null };
+    render();
+  }
+
+  function check() {
+    if (phase !== 'q') return;
+    if (T.slots.length) {
+      const empty = inp.vals.findIndex(v => v === '');
+      if (empty >= 0) { act = empty; msg = 'Uzupełnij wszystkie okienka.'; return render(); }
+    }
+    if (T.need === 'seg' && !inp.seg.size) { msg = 'Stukaj w kawałki, żeby je zamalować.'; return render(); }
+    if (T.need === 'tick' && inp.tick === null) { msg = 'Stuknij w kreskę na osi.'; return render(); }
+    const ok = !!T.check(inp);
+    score(ok);
+    phase = ok ? 'ok' : 'bad';
+    if (!ok) {
+      lockUntil = Date.now() + LOCK;
+      clearInterval(lockTimer);
+      lockTimer = setInterval(() => { if (phase !== 'bad' || Date.now() >= lockUntil) clearInterval(lockTimer); renderPad(); }, 250);
+    }
+    render();
+    if (ok) nextTimer = setTimeout(next, T.okNote && T.okNote(inp) ? 2200 : 1200);
+  }
+
+  // stars like the flashcards: first try right = correct, wrong = wrong, right on a "Jeszcze raz" = retry
+  function score(ok) {
+    if (R.epoch === null) R.epoch = skbEpoch;
+    if (SKB) { if (!ok) SKB.wrong(); else if (T.retry) SKB.retry(); else SKB.correct(); }
+    if (!T.retry) {
+      if (ok) R.ok++; else { R.bad++; R.missed.push(T); }
+      const h = st.hist[T.kind] || (st.hist[T.kind] = { ok: 0, bad: 0 });
+      h[ok ? 'ok' : 'bad']++; save();
+    }
+    if (ok) { R.streak++; R.best = Math.max(R.best, R.streak); if (R.streak % 5 === 0 && window.matmaConfetti) window.matmaConfetti(60); }
+    else R.streak = 0;
+  }
+
+  function next() {
+    if (phase === 'q') return;
+    if (phase === 'bad' && Date.now() < lockUntil) return;
+    clearTimeout(nextTimer); clearInterval(lockTimer);
+    const t = R.queue.shift();
+    if (phase === 'bad') R.queue.splice(Math.min(3, R.queue.length), 0, { ...t, retry: true }); // comes back a few tasks later
+    if (!R.queue.length) return summary();
+    show();
+  }
+
+  function summary() {
+    phase = 'sum';
+    if (SKB && !R.paid && R.epoch !== null && R.epoch === skbEpoch) { R.paid = true; SKB.setDone(); }
+    const first = R.ok + R.bad, pct = first ? Math.round(100 * R.ok / first) : 0;
+    const stars = pct >= 90 ? 3 : pct >= 70 ? 2 : pct >= 40 ? 1 : 0;
+    const title = pct === 100 ? 'Perfekcyjnie!' : pct >= 90 ? 'Brawo! Świetna robota!' : pct >= 70 ? 'Bardzo dobrze!' : pct >= 40 ? 'Nieźle, ćwiczymy dalej!' : 'Każdy błąd to nauka, spróbuj jeszcze raz!';
+    const el = $('summary');
+    el.innerHTML = `<h2>${title}</h2>
+      <div class="stars">${[0, 1, 2].map(i => `<span class="${i < stars ? '' : 'off'}">★</span>`).join('')}</div>
+      <div class="big-score">${R.ok} z ${first} dobrze za pierwszym razem (${pct}%) · najdłuższa seria: ${R.best}</div>
+      <div class="actions"><button class="btn primary" type="button" data-id="again">Nowa runda ↻</button></div>`;
+    el.querySelector('[data-id="again"]').onclick = newRound;
+    $('play').classList.add('hidden');
+    el.classList.remove('hidden');
+    renderStats();
+    if (stars >= 2 && window.matmaConfetti) window.matmaConfetti(stars === 3 ? 180 : 90);
+  }
+
+  // ---------- rendering ----------
+  const slotHtml = i => `<span class="uk-slot${phase === 'q' && i === act ? ' act' : ''}" data-slot="${i}">${inp.vals[i]}</span>`;
+  function render() {
+    const card = $('card');
+    card.classList.toggle('ok', phase === 'ok');
+    card.classList.toggle('bad', phase === 'bad');
+    $('badge').textContent = T.title;
+    $('retry').classList.toggle('hidden', !T.retry);
+    $('q').innerHTML = T.q;
+    $('pic').innerHTML = T.pic ? T.pic(inp) : '';
+    $('expr').innerHTML = T.expr ? T.expr(slotHtml, inp) : '';
+    const fb = $('fb');
+    if (phase === 'ok') {
+      fb.innerHTML = PRAISE[Math.floor(Math.random() * PRAISE.length)] + (R.streak >= 3 ? ` Seria: ${R.streak}!` : '') + (T.okNote && T.okNote(inp) ? ` ${T.okNote(inp)}` : '');
+    } else if (phase === 'bad') {
+      const note = T.note ? T.note(inp) : '';
+      const ans = T.pad === 'tap' ? T.solPic() : T.expr(i => `<span class="uk-slot">${T.sol[i]}</span>`, { choice: T.sol });
+      fb.innerHTML = `<b>${note || 'Nie tym razem.'}</b><span class="uk-ans">${T.pad === 'tap' ? '' : 'Dobrze:&nbsp;'}${ans}</span><span class="explain">${T.explain}</span>`;
+    } else fb.innerHTML = msg ? `<span class="explain">${msg}</span>` : '';
+    renderPad();
+    renderStats();
+  }
+
+  function renderStats() {
+    $('s-ok').textContent = R.ok; $('s-bad').textContent = R.bad;
+    $('s-streak').textContent = R.streak; $('s-left').textContent = phase === 'sum' ? 0 : R.queue.length;
+  }
+
+  function key(label, cls, fn, aria) {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'key ' + cls; b.innerHTML = label; b.onclick = fn;
+    if (aria) b.setAttribute('aria-label', aria);
+    return b;
+  }
+  function renderPad() {
+    const pad = $('pad'); pad.innerHTML = '';
+    if (phase === 'ok' || phase === 'bad') {
+      const wait = phase === 'bad' ? Math.ceil((lockUntil - Date.now()) / 1000) : 0;
+      const b = key(wait > 0 ? `Dalej (${wait})` : 'Dalej →', 'go wide', next);
+      b.disabled = wait > 0;
+      return pad.append(b);
+    }
+    if (T.pad === 'choice') return ['<', '=', '>'].forEach(c => pad.append(key(SYMH[c], 'sym', () => { inp.choice = c; check(); }, c === '<' ? 'mniejsze' : c === '>' ? 'większe' : 'równe')));
+    if (T.pad === 'tap') {
+      if (T.need === 'seg') pad.append(key('Wyczyść', 'wide', () => { inp.seg.clear(); msg = ''; render(); }));
+      return pad.append(key('✓ Sprawdź', 'go wide', check));
+    }
+    const keys = T.pad === 'dec' ? ['1', '2', '3', '4', '5', '6', '7', '8', '9', ',', '0', 'del', 'ok'] : ['1', '2', '3', '4', '5', '6', '7', '8', '9', 'del', '0', 'ok'];
+    keys.forEach(k => pad.append(
+      k === 'ok' ? key('✓', 'go' + (T.pad === 'dec' ? ' wide' : ''), ok, 'Sprawdź')
+        : k === 'del' ? key('⌫', 'del', () => press('del'), 'Usuń')
+        : key(k, '', () => press(k))));
+  }
+
+  // ✓ moves on to the next empty box, and checks once every box is filled
+  function ok() {
+    const empty = inp.vals.findIndex((v, i) => v === '' && i !== act);
+    if (inp.vals[act] !== '' && empty >= 0 && inp.vals.some(v => v === '')) { act = empty; msg = ''; return render(); }
+    check();
+  }
+
+  function press(d) {
+    if (phase !== 'q' || !T.slots.length) return;
+    const s = T.slots[act]; let v = inp.vals[act];
+    msg = '';
+    if (d === 'del') { if (v === '' && act > 0) act--; else v = v.slice(0, -1); }
+    else if (d === ',') { if (s.dec && !v.includes(',')) v = (v || '0') + ','; }
+    else if (v.length < s.max) v = (v === '0' ? '' : v) + d;
+    inp.vals[act] = v;
+    render();
+  }
+
+  root.addEventListener('click', e => {
+    if (phase !== 'q') return;
+    const sl = e.target.closest('[data-slot]'), sg = e.target.closest('[data-seg]'), tk = e.target.closest('[data-tick]');
+    if (sl) { act = +sl.dataset.slot; render(); }
+    else if (sg) { const i = +sg.dataset.seg; inp.seg.has(i) ? inp.seg.delete(i) : inp.seg.add(i); msg = ''; render(); }
+    else if (tk) { inp.tick = +tk.dataset.tick; msg = ''; render(); }
+  });
+
+  document.addEventListener('keydown', e => {
+    if (root.hidden || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (phase === 'sum') { if (e.key === 'Enter') { e.preventDefault(); newRound(); } return; }
+    if (phase !== 'q') { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); next(); } return; }
+    if (T.pad === 'choice' && ['<', '=', '>'].includes(e.key)) { e.preventDefault(); inp.choice = e.key; check(); return; }
+    if (/^[0-9]$/.test(e.key)) { e.preventDefault(); press(e.key); }
+    else if (e.key === ',' || e.key === '.') { e.preventDefault(); press(','); }
+    else if (e.key === 'Backspace') { e.preventDefault(); press('del'); }
+    else if (e.key === 'Enter') { e.preventDefault(); T.slots.length ? ok() : check(); }
+    else if ((e.key === 'Tab' || e.key === 'ArrowRight') && T.slots.length > 1) { e.preventDefault(); act = (act + (e.shiftKey ? T.slots.length - 1 : 1)) % T.slots.length; render(); }
+    else if (e.key === 'ArrowLeft' && T.slots.length > 1) { e.preventDefault(); act = (act + T.slots.length - 1) % T.slots.length; render(); }
+  });
+
+  // ---------- settings ----------
+  function renderSettings() {
+    root.querySelectorAll('[data-id="ex-zw"] button, [data-id="ex-dz"] button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === st.ex)));
+    root.querySelectorAll('[data-id="lvl"] button').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.v === st.lvl)));
+    $('lvl-hint').textContent = LEVEL_HINT[st.ex][st.lvl];
+    const kinds = st.ex === 'zw' ? ZW : st.ex === 'dz' ? DZ : [st.ex];
+    const h = kinds.reduce((a, k) => ({ ok: a.ok + (st.hist[k]?.ok || 0), bad: a.bad + (st.hist[k]?.bad || 0) }), { ok: 0, bad: 0 });
+    $('hist').textContent = h.ok + h.bad ? `Dotąd w tym ćwiczeniu: ${h.ok} dobrze, ${h.bad} do poprawy (za pierwszym razem).` : '';
+  }
+  // settings changed: the set starts over without a bonus (newRound calls SKB.newSet)
+  root.querySelectorAll('[data-id="ex-zw"] button, [data-id="ex-dz"] button').forEach(b => b.onclick = () => { st.ex = b.dataset.v; save(); renderSettings(); newRound(); });
+  root.querySelectorAll('[data-id="lvl"] button').forEach(b => b.onclick = () => { st.lvl = +b.dataset.v; save(); renderSettings(); newRound(); });
+  $('new').onclick = newRound;
+
+  if (!GEN[st.ex] && st.ex !== 'zw' && st.ex !== 'dz') st.ex = 'czesc';
+  if (st.lvl !== 1) st.lvl = 0;
+  renderSettings();
+  newRound();
+  if (location.protocol === 'file:') window.__uk = { GEN, ZW, DZ, get T() { return T; }, get phase() { return phase; } }; // local tests only
 })();
 </script>
 </body>
