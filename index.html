@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Matma – ćwiczymy matematykę</title>
-<meta name="version" content="1.26">
+<meta name="version" content="1.27">
 <meta name="description" content="Matma – aplikacja do nauki matematyki dla dzieci: liczenie do 20, tabliczka mnożenia, działania w słupku, ułamki.">
 <meta name="theme-color" content="#fbfcf7" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#18203a" media="(prefers-color-scheme: dark)">
@@ -384,6 +384,13 @@ a.menu-item{color:inherit;text-decoration:none}
 :root{--dot-a:#2f63c9;--dot-b:#e08a1e}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--dot-a:#7fa8ff;--dot-b:#ffb454}}
 .focus-list{margin:12px 0 0}
+.fc-story{font-size:3.6rem;line-height:1.2;letter-spacing:.1em}
+.fc-hint .cue{font-size:1.5em;vertical-align:-.1em;margin-right:.2em}
+.stories{margin-top:32px}
+.story-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:16px;margin-top:12px}
+.story{border:2px solid var(--rule);border-radius:12px 16px 10px 14px;padding:12px 14px;text-align:center}
+.story b{display:block;font-weight:400;font-size:1.7rem}
+.story p{margin:4px 0 6px;font-size:1.2rem;overflow-wrap:anywhere}
 @media (max-width:640px){
   .calm .card.hinted{height:112px}
   .calm .card.hinted .face{padding-top:32px;padding-bottom:6px}
@@ -392,6 +399,8 @@ a.menu-item{color:inherit;text-decoration:none}
   .fc-hint{padding:8px 10px}
   .fc-hint p{font-size:1.15rem;margin-bottom:4px}
   .fc-hint svg{max-height:20svh}
+  .fc-story{font-size:2.8rem}
+  .fc-hint .cue{font-size:1.2em}
 }
 
 /* ---------- Łatwiejsze czytanie (menu switch): plain font, more spacing, no patterns or tilt ---------- */
@@ -413,7 +422,7 @@ html.easy{--hand:Arial,Helvetica,Roboto,system-ui,sans-serif;--paper:#fdf6e3;--s
 <body>
 <header class="top">
   <div class="wrap">
-    <div class="brand"><span class="logo">×</span>Matma<span class="ver" title="Wersja 1.26">1.26</span></div>
+    <div class="brand"><span class="logo">×</span>Matma<span class="ver" title="Wersja 1.27">1.27</span></div>
     <div class="skb-slot" id="skb-slot"></div>
     <button class="menu-btn" id="menu-btn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="menu">
       <span class="menu-title" id="menu-title"></span>
@@ -493,7 +502,7 @@ html.easy{--hand:Arial,Helvetica,Roboto,system-ui,sans-serif;--paper:#fdf6e3;--s
   </section>
 </main>
 
-<footer>Matma 1.26 · ucz się w swoim tempie · postęp zapisuje się w tej przeglądarce<br><span id="sum-slot"></span></footer>
+<footer>Matma 1.27 · ucz się w swoim tempie · postęp zapisuje się w tej przeglądarce<br><span id="sum-slot"></span></footer>
 <canvas id="confetti"></canvas>
 
 <script src="skarbonka.js"></script>
@@ -570,6 +579,11 @@ function Flashcards(cfg) {
             </div>` : segHtml('range-seg', 'max', cfg.ranges)}
           <p class="hint" data-id="nums-hint"></p>
         </div>
+        ${cfg.small ? `<div class="field" data-id="wait-field">
+          <span class="label">Gdy nie wiem…</span>
+          ${segHtml('wait-seg', 'wait', [['hint', 'Podpowiedź'], ['4', 'Wynik po 4 s']])}
+          <p class="hint" data-id="wait-hint"></p>
+        </div>` : ''}
         <div class="field" data-id="mode-field">
           <span class="label">Jak odpowiadam?</span>
           ${segHtml('mode-seg', 'mode', [['type', 'Wpisuję wynik'], ['flip', 'Odwracam kartę']])}
@@ -641,7 +655,12 @@ function Flashcards(cfg) {
         </div>
       </div>
       <p class="focus-list hidden" data-id="focus"></p>
-    </section>`;
+    </section>
+    ${cfg.small ? `<section class="panel stories hidden" data-id="stories" aria-label="Historyjki">
+      <h2>Historyjki do trudnych działań</h2>
+      <p class="hint">Przeczytajcie na głos i wyobraźcie sobie obrazek. Własna historyjka działa najlepiej, im śmieszniejsza, tym lepiej.</p>
+      <div class="story-list" data-id="story-list"></div>
+    </section>` : ''}`;
 
   const $ = id => root.querySelector(`[data-id="${id}"]`);
   const confetti = n => window.matmaConfetti && window.matmaConfetti(n);
@@ -650,7 +669,7 @@ function Flashcards(cfg) {
   function load() {
     let s = null;
     try { s = JSON.parse(localStorage.getItem(cfg.ls)); } catch (e) {}
-    return { settings: { ...cfg.defaults, ...(s && s.settings) }, facts: (s && s.facts) || {} };
+    return { settings: { ...cfg.defaults, ...(s && s.settings) }, facts: (s && s.facts) || {}, stories: (s && s.stories) || {} };
   }
   const store = load();
   const save = () => { try { localStorage.setItem(cfg.ls, JSON.stringify(store)); } catch (e) {} };
@@ -737,7 +756,8 @@ function Flashcards(cfg) {
     if (!ok) { r.bad++; r.box = 0; r.due = dayStr(); R.hard.add(keys[0]); }
     else {
       r.ok++;
-      if (f.hinted) { r.box = 1; r.due = dayStr(1); R.hard.add(keys[0]); }
+      if (f.shown) { r.box = 0; r.due = dayStr(); R.hard.add(keys[0]); } // copied the answer: not known yet, but no mistake
+      else if (f.hinted) { r.box = 1; r.due = dayStr(1); R.hard.add(keys[0]); }
       else if (!old) { r.box = 2; r.due = dayStr(GAPS[2]); R.hard.delete(keys[0]); } // knew it already
       else if (isDue(old)) { r.due = dayStr(GAPS[old.box + 1]); r.box = Math.min(3, old.box + 1); }
       // right before it was due: nothing changes, it has to be remembered on another day
@@ -746,9 +766,63 @@ function Flashcards(cfg) {
     save();
   }
 
+  // ---------- stories (own text is kept with the progress) ----------
+  const esc = t => t.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const storyOf = f => {
+    const id = Math.min(f.n, f.k) + ':' + Math.max(f.n, f.k), st = f.op === 'mul' && cfg.small.stories[id];
+    if (!st) return null;
+    const own = store.stories[id];
+    return { id, pic: st[0], text: own || st[1], own: !!own };
+  };
+  function renderStories() {
+    if (!cfg.small) return;
+    $('stories').classList.toggle('hidden', !small());
+    const list = $('story-list'); list.innerHTML = '';
+    for (const id of Object.keys(cfg.small.stories)) {
+      const [n, k] = id.split(':').map(Number), st = storyOf({ op: 'mul', n, k }), d = document.createElement('div');
+      d.className = 'story';
+      d.innerHTML = `<div class="fc-story" aria-hidden="true">${st.pic}</div><b>${n} × ${k} = ${n * k}</b><p>${esc(st.text)}</p>`;
+      const e = document.createElement('button');
+      e.type = 'button'; e.className = 'link'; e.textContent = st.own ? 'Zmień moją historyjkę' : 'Wymyśl własną';
+      e.setAttribute('aria-label', `${e.textContent}: ${n} × ${k}`);
+      e.onclick = () => {
+        const t = prompt(`Historyjka do ${n} × ${k} = ${n * k}. Puste pole przywraca naszą.`, st.text);
+        if (t === null) return;
+        const own = t.trim().slice(0, 160);
+        if (own && own !== cfg.small.stories[id][1]) store.stories[id] = own; else delete store.stories[id];
+        save(); renderStories();
+      };
+      d.append(e); list.append(d);
+    }
+  }
+
+  // ---------- "Wynik po 4 s" (constant time delay): no answer started in 4 s -> show it, the child types it ----------
+  const WAIT_MS = 4000;
+  let waitTimer = null;
+  const waits = () => small() && S.wait === '4';
+  function startWait() {
+    clearTimeout(waitTimer);
+    // not on the first card of a round: she may not be looking yet
+    if (!waits() || !R.done) return;
+    waitTimer = setTimeout(() => {
+      const f = current();
+      if (!f || phase !== 'question' || typed || f.hinted) return;
+      // module hidden, tab in the background or something open on top: start counting again
+      if (root.hidden || document.hidden || !document.getElementById('menu').hidden || document.querySelector('[role="dialog"]')) return startWait();
+      f.shown = f.hinted = true;
+      tellAnswer(f, '');
+      renderFront(); renderControls();
+    }, WAIT_MS);
+  }
+  function tellAnswer(f, before) { f.note = `${before}To ${answerOf(f)}. Wpisz wynik.`; showHint(true); }
+
   function showHint(done) {
-    const h = cfg.small.hint(current());
-    $('hint').innerHTML = `<p>${(done ? h.done : h.text).replace(/ ([×+−:=]) /g, '&nbsp;$1&nbsp;')}</p>${h.svg}`;
+    const h = cfg.small.hint(current()), st = storyOf(current());
+    if (done && st) $('hint').innerHTML = `<div class="fc-story" aria-hidden="true">${st.pic}</div><p>${esc(st.text)}</p>`;
+    else {
+      const cue = st ? `<span class="cue" aria-hidden="true">${st.pic}</span>` : '';
+      $('hint').innerHTML = `<p>${cue}${(done ? h.done : h.text).replace(/ ([×+−:=]) /g, '&nbsp;$1&nbsp;')}</p>${h.svg}`;
+    }
     $('hint').classList.remove('hidden');
     $('card').classList.add('hinted');
   }
@@ -803,6 +877,7 @@ function Flashcards(cfg) {
     renderFront();
     renderControls();
     renderStats();
+    startWait();
   }
 
   function renderEmpty() {
@@ -896,8 +971,9 @@ function Flashcards(cfg) {
     if (!f.looked && val.length === 2 && val[1] + val[0] === right) { f.looked = true; f.note = `${val}? Sprawdź kolejność cyfr.`; }
     else {
       score(f, false);
-      f.tried = f.hinted = true; f.note = `${val}? Zobacz podpowiedź.`;
-      showHint();
+      f.tried = f.hinted = true;
+      if (waits()) tellAnswer(f, `${val}? `);
+      else { f.note = `${val}? Zobacz podpowiedź.`; showHint(); }
     }
     typed = '';
     renderFront(); renderControls(); renderStats();
@@ -953,7 +1029,7 @@ function Flashcards(cfg) {
     stars(f, ok);
     if (!f.retry) {
       record(f, ok);
-      if (ok) R.ok++; else R.bad++;
+      if (!ok) R.bad++; else if (!f.shown) R.ok++;
     }
     if (ok) { R.streak++; R.best = Math.max(R.best, R.streak); }
     else { R.streak = 0; R.mistakes.set(key(f), f); }
@@ -969,19 +1045,19 @@ function Flashcards(cfg) {
     if (ok && mode() === 'flip' && performance.now() - shownAt < 500) return;
     if (R.epoch === null) R.epoch = skbEpoch;
     if (!ok) SKB.wrong();
-    else if (f.retry || f.again) SKB.retry();
+    else if (f.retry || f.again || f.shown) SKB.retry();
     else SKB.correct();
   }
 
   function next() {
-    clearTimeout(nextTimer); clearInterval(lockTimer); lockUntil = 0;
+    clearTimeout(nextTimer); clearTimeout(waitTimer); clearInterval(lockTimer); lockUntil = 0;
     const f = R.queue.shift();
     R.done++;
     fill();
     // the card comes back a few cards later; in small steps also after a hint, but at most twice
     const back = f.back || 0;
     if (small() ? (back < 2 && (phase === 'bad' || (f.hinted && !f.retry))) : phase === 'bad') {
-      R.queue.splice(Math.min(3, R.queue.length), 0, { ...comeBack(f), retry: true, back: back + 1, tried: false, hinted: false, looked: false, note: '' });
+      R.queue.splice(Math.min(3, R.queue.length), 0, { ...comeBack(f), retry: true, back: back + 1, tried: false, hinted: false, shown: false, looked: false, note: '' });
     }
     if (!R.queue.length) return showSummary();
     const card = $('card');
@@ -1086,6 +1162,12 @@ function Flashcards(cfg) {
       syncSeg('plan-seg', 'plan', S.plan);
       $('plan-hint').textContent = small() ? '10 kart, najwyżej 3 trudne. Podpowiedzi z obrazkiem i powtórki w kolejne dni.' : 'Karty losowane ze wszystkich zaznaczonych.';
     }
+    if (cfg.small) {
+      $('wait-field').classList.toggle('hidden', !small());
+      syncSeg('wait-seg', 'wait', S.wait);
+      $('wait-hint').textContent = S.wait === '4' ? 'Po 4 sekundach pokazuje się wynik. Wpisz go, a karta wróci za chwilę.' : 'Po błędzie pokazuje się sposób liczenia.';
+      renderStories();
+    }
     $('mode-field').classList.toggle('hidden', small());
     $('size-field').classList.toggle('hidden', small());
     syncSeg('op-seg', 'op', S.op);
@@ -1118,6 +1200,7 @@ function Flashcards(cfg) {
   function changed() { save(); renderSettings(); renderGrid(); newRound(); }
   const onSeg = (id, fn) => { const seg = $(id); if (seg) seg.querySelectorAll('button').forEach(b => b.onclick = () => fn(b.dataset)); };
 
+  onSeg('wait-seg', d => { S.wait = d.wait; changed(); });
   onSeg('plan-seg', d => { S.plan = d.plan; changed(); });
   onSeg('op-seg', d => { S.op = d.op; changed(); });
   onSeg('mode-seg', d => { S.mode = d.mode; changed(); });
@@ -1226,9 +1309,22 @@ function Flashcards(cfg) {
         }
         return out.sort((a, b) => (a.op === 'div') - (b.op === 'div') || hardness(a) - hardness(b));
       },
+      // hardest facts: [picture, rhyme]; endings differ on purpose where the answers look alike (42/72, 36/56, 54/64)
+      stories: {
+        '6:6': ['🍩😋', 'Sześć razy sześć – trzydzieści sześć. Tyle pączków chcę dziś zjeść!'],
+        '6:7': ['🐘🎺', 'Sześć razy siedem – czterdzieści dwa. Słoń na trąbce głośno gra.'],
+        '6:8': ['🦔🍎', 'Sześć razy osiem – czterdzieści osiem. Jeż toczy jabłko swoim nosem.'],
+        '6:9': ['🐭🧀', 'Sześć razy dziewięć – pięćdziesiąt cztery. Myszka zajada żółte sery.'],
+        '7:7': ['🦜🌳', 'Siedem razy siedem – czterdzieści dziewięć. Śpiewa papuga na wielkim drzewie.'],
+        '7:8': ['🐉🏰', 'Siedem razy osiem – pięćdziesiąt sześć. Smok do zamku chciałby wejść. (5, 6, 7, 8!)'],
+        '7:9': ['🐱💤', 'Siedem razy dziewięć – sześćdziesiąt trzy. Kotek pod kocem smacznie śpi.'],
+        '8:8': ['🐸🚲', 'Osiem razy osiem – sześćdziesiąt cztery. Wsiadają żaby na rowery.'],
+        '8:9': ['🐧⛸️', 'Osiem razy dziewięć – siedemdziesiąt dwa. Pingwin na łyżwach szybko gna.'],
+        '9:9': ['👽🚀', 'Dziewięć razy dziewięć – osiemdziesiąt jeden. W rakiecie leci kosmita jeden.'],
+      },
       hint: f => f.op === 'mul' ? mulHint(f.swap ? f.k : f.n, f.swap ? f.n : f.k) : divHint(f.n, f.k),
     },
-    defaults: { plan: 'random', op: 'mix', nums: range(1, 10), mode: 'type', size: '20', grid: 'mul' },
+    defaults: { plan: 'random', wait: 'hint', op: 'mix', nums: range(1, 10), mode: 'type', size: '20', grid: 'mul' },
     ops: [['mul', 'Mnożenie'], ['div', 'Dzielenie'], ['mix', 'Wszystko']],
     filter: 'chips', nums: range(1, 10),
     numsLabel: S => S.op === 'mul' ? 'Mnożę przez…' : S.op === 'div' ? 'Dzielę przez…' : 'Mnożę i dzielę przez…',
