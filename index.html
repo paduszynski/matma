@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Matma – ćwiczymy matematykę</title>
-<meta name="version" content="1.25">
+<meta name="version" content="1.26">
 <meta name="description" content="Matma – aplikacja do nauki matematyki dla dzieci: liczenie do 20, tabliczka mnożenia, działania w słupku, ułamki.">
 <meta name="theme-color" content="#fbfcf7" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#18203a" media="(prefers-color-scheme: dark)">
@@ -368,13 +368,52 @@ a.menu-item{color:inherit;text-decoration:none}
 @media (max-width:340px){.ver{display:none}}
 @media (hover:none){.kbd-hint{display:none}}
 @media (max-width:359px){.menu-title{display:none}}
+/* ---------- Małe kroki: calm errors, strategy hint with a dot array ---------- */
+.calm .stats{grid-template-columns:repeat(2,1fr)}
+.calm .stat.bad,.calm .stat.streak{display:none}
+.calm .card.hinted{aspect-ratio:auto;height:250px}
+.calm .card.bad .face.back{background-color:var(--sheet)}
+.calm .card.bad .answer{color:var(--good)} .calm .card.bad .feedback{color:var(--ink)}
+.calm .mistakes span{color:var(--ink);border-color:var(--ink-soft)}
+.calm .front .sub{color:var(--ink);font-size:1.25rem}
+.fc-hint{background:var(--sheet);box-shadow:var(--shadow);padding:12px 16px;text-align:center;max-width:640px;width:100%;margin:0 auto}
+.fc-hint p{margin:0 0 6px;font-size:1.35rem}
+.fc-hint svg{display:block;width:100%;height:auto;max-height:260px;margin:0 auto}
+.fc-hint svg text{font-family:var(--hand);font-size:19px;fill:var(--ink)}
+.dot-a{fill:var(--dot-a)} .dot-b{fill:var(--dot-b)} .dot-x{fill:none;stroke:var(--ink-soft);stroke-width:1.5;stroke-dasharray:3 2}
+:root{--dot-a:#2f63c9;--dot-b:#e08a1e}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--dot-a:#7fa8ff;--dot-b:#ffb454}}
+.focus-list{margin:12px 0 0}
+@media (max-width:640px){
+  .calm .card.hinted{height:112px}
+  .calm .card.hinted .face{padding-top:32px;padding-bottom:6px}
+  .calm .card.hinted .expr{font-size:2.3rem}
+  .calm .front .sub{font-size:1.05rem}
+  .fc-hint{padding:8px 10px}
+  .fc-hint p{font-size:1.15rem;margin-bottom:4px}
+  .fc-hint svg{max-height:20svh}
+}
+
+/* ---------- Łatwiejsze czytanie (menu switch): plain font, more spacing, no patterns or tilt ---------- */
+html.easy{--hand:Arial,Helvetica,Roboto,system-ui,sans-serif;--paper:#fdf6e3;--sheet:#fffdf6;--ink:#1b2a5c;--ink-soft:#46557f;--red:#b3261e;--good:#17693a}
+@media (prefers-color-scheme: dark){html.easy:not([data-theme="light"]){--paper:#18203a;--sheet:#1f2847;--ink:#e6ecfd;--ink-soft:#b4c1e6;--red:#ff9c93;--good:#6ee69a}}
+.easy body{background-image:none;letter-spacing:.03em;word-spacing:.12em;line-height:1.5}
+.easy body::before{display:none}
+.easy .face{background-image:none}
+.easy .face::before{display:none}
+.easy .settings,.easy .card,.easy .summary,.easy .logo,.easy .ver{transform:none}
+.easy .card.shake,.easy .card.pop{animation:none}
+.easy .expr{letter-spacing:.02em}
+.easy .hint,.easy .menu-item span,.easy .label{font-size:1.1rem}
+@media (max-width:640px){.easy .wrap{padding-left:12px}.easy .stat span{font-size:1rem}.easy .feedback .explain,.easy .uk-fb .explain{font-size:1.1rem}}
 @media (prefers-reduced-motion: reduce){*{animation:none !important;transition:none !important}}
 </style>
+<script>try { if (localStorage.getItem('matma.latwe') === '1') document.documentElement.classList.add('easy'); } catch (e) {}</script>
 </head>
 <body>
 <header class="top">
   <div class="wrap">
-    <div class="brand"><span class="logo">×</span>Matma<span class="ver" title="Wersja 1.25">1.25</span></div>
+    <div class="brand"><span class="logo">×</span>Matma<span class="ver" title="Wersja 1.26">1.26</span></div>
     <div class="skb-slot" id="skb-slot"></div>
     <button class="menu-btn" id="menu-btn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="menu">
       <span class="menu-title" id="menu-title"></span>
@@ -386,6 +425,7 @@ a.menu-item{color:inherit;text-decoration:none}
       <button class="menu-item" type="button" data-tab="slupek"><b>W słupku</b><span>Dodawanie, odejmowanie, mnożenie i dzielenie pisemne</span></button>
       <button class="menu-item" type="button" data-tab="ulamki"><b>Ułamki</b><span>Ułamki zwykłe i dziesiętne, jak w 4 klasie</span></button>
       <button class="menu-item" type="button" data-tab="rzymskie"><b>Liczby rzymskie</b><span>Zamiana na rzymskie i z powrotem, do M (1000)</span></button>
+      <button class="menu-item" type="button" id="easy-btn" aria-pressed="false"><b>Łatwiejsze czytanie</b><span id="easy-state"></span></button>
       <a class="menu-item games" href="/naukagry/"><b>Gry ★</b><span>Wydaj gwiazdki na gry</span></a>
     </nav>
   </div>
@@ -453,7 +493,7 @@ a.menu-item{color:inherit;text-decoration:none}
   </section>
 </main>
 
-<footer>Matma 1.25 · ucz się w swoim tempie · postęp zapisuje się w tej przeglądarce<br><span id="sum-slot"></span></footer>
+<footer>Matma 1.26 · ucz się w swoim tempie · postęp zapisuje się w tej przeglądarce<br><span id="sum-slot"></span></footer>
 <canvas id="confetti"></canvas>
 
 <script src="skarbonka.js"></script>
@@ -511,6 +551,11 @@ function Flashcards(cfg) {
     <div class="layout">
       <aside class="panel settings" aria-label="Ustawienia">
         <h2>Ustawienia</h2>
+        ${cfg.small ? `<div class="field">
+          <span class="label">Jak ćwiczę?</span>
+          ${segHtml('plan-seg', 'plan', [['small', 'Małe kroki'], ['random', 'Losowo']])}
+          <p class="hint" data-id="plan-hint"></p>
+        </div>` : ''}
         <div class="field">
           <span class="label">${cfg.opLabel || 'Działanie'}</span>
           ${segHtml('op-seg', 'op', cfg.ops)}
@@ -525,12 +570,12 @@ function Flashcards(cfg) {
             </div>` : segHtml('range-seg', 'max', cfg.ranges)}
           <p class="hint" data-id="nums-hint"></p>
         </div>
-        <div class="field">
+        <div class="field" data-id="mode-field">
           <span class="label">Jak odpowiadam?</span>
           ${segHtml('mode-seg', 'mode', [['type', 'Wpisuję wynik'], ['flip', 'Odwracam kartę']])}
           <p class="hint" data-id="mode-hint"></p>
         </div>
-        <div class="field">
+        <div class="field" data-id="size-field">
           <span class="label">Ile fiszek w rundzie?</span>
           ${segHtml('size-seg', 'size', [['10', '10'], ['20', '20'], ['30', '30'], ['all', 'Wszystkie']])}
         </div>
@@ -564,6 +609,7 @@ function Flashcards(cfg) {
                 </div>
               </div>
             </div>
+            <div class="fc-hint hidden" data-id="hint" aria-live="polite"></div>
             <div class="actions" data-id="actions"></div>
             ${cfg.legend ? `<div class="legend-line">${cfg.legend}</div>` : ''}
             <p class="kbd-hint" data-id="kbd-hint"></p>
@@ -594,6 +640,7 @@ function Flashcards(cfg) {
           <button class="link" type="button" data-id="reset">Wyzeruj postęp</button>
         </div>
       </div>
+      <p class="focus-list hidden" data-id="focus"></p>
     </section>`;
 
   const $ = id => root.querySelector(`[data-id="${id}"]`);
@@ -608,6 +655,10 @@ function Flashcards(cfg) {
   const store = load();
   const save = () => { try { localStorage.setItem(cfg.ls, JSON.stringify(store)); } catch (e) {} };
   const S = store.settings;
+
+  // "Małe kroki" (small steps): few hard facts at once, hint + second try after a miss, review over days; always typed
+  const small = () => !!cfg.small && S.plan === 'small';
+  const mode = () => small() ? 'type' : S.mode;
 
   const { key, left: leftOf, answer: answerOf, opName } = cfg;
   const eligible = () => cfg.eligible(S);
@@ -631,7 +682,79 @@ function Flashcards(cfg) {
     return out.map(swapped);
   }
 
+  // ---------- small steps ----------
+  const SMALL_SIZE = 10;   // cards in a round
+  const HARD_ROUND = 3;    // new or missed facts in one round
+  const HARD_TOTAL = 6;    // no new facts while this many are still being learnt
+  const GAPS = [0, 1, 3, 7, 16]; // days to the next review: missed, box 1, 2, 3, and 3 again
+  const dayStr = (plus = 0) => {
+    const d = new Date(); d.setDate(d.getDate() + plus);
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  };
+  // 3 × 7 and 7 × 3 are one fact here: read the more practised record, write both
+  const recOf = f => cfg.small.keys(f).map(k => store.facts[k]).filter(Boolean).sort((a, b) => (b.ok + b.bad) - (a.ok + a.bad))[0];
+  const isDue = r => !r.due || r.due <= dayStr();
+
+  function pick() {
+    const groups = { hard: [], due: [], fresh: [], known: [] };
+    let learning = 0;
+    for (const f of cfg.small.pool(S, recOf)) {
+      const r = recOf(f);
+      if (r && r.box === 0) learning++;
+      if (R.used.has(cfg.small.keys(f)[0])) continue;
+      groups[!r ? 'fresh' : r.box === 0 ? 'hard' : isDue(r) ? 'due' : 'known'].push(f);
+    }
+    const any = list => list[Math.floor(Math.random() * list.length)];
+    const room = R.hard.size < HARD_ROUND;
+    const canNew = room && groups.fresh.length > 0 && learning < HARD_TOTAL;
+    const other = groups.due.length || groups.known.length || canNew;
+    let f = null, isNew = false, isHard = false;
+    // a hard fact never opens the round and never follows another hard one while there is something else
+    if (room && groups.hard.length && (R.lastEasy || !other)) { f = any(groups.hard); isHard = true; }
+    else if (groups.due.length) f = any(groups.due);
+    else if (canNew) { f = groups.fresh[0]; isNew = true; } // the pool is ordered easy -> hard
+    else if (groups.known.length) f = any(groups.known);
+    if (!f) return null;
+    const k = cfg.small.keys(f)[0];
+    R.used.add(k);
+    if (isHard || isNew) R.hard.add(k); // a new fact leaves this set when it turns out to be known already
+    R.lastEasy = !isHard;
+    return swapped(f);
+  }
+
+  // keeps a few cards ahead, so what comes next depends on how it goes
+  function fill() {
+    while (R.auto && R.queue.length < 3 && R.used.size < SMALL_SIZE) {
+      const f = pick();
+      if (!f) { R.auto = false; break; }
+      R.queue.push({ ...f, retry: false });
+    }
+  }
+
+  function recordSmall(f, ok) {
+    const old = recOf(f), r = old ? { ...old } : { box: 0, ok: 0, bad: 0 };
+    const keys = cfg.small.keys(f);
+    if (!ok) { r.bad++; r.box = 0; r.due = dayStr(); R.hard.add(keys[0]); }
+    else {
+      r.ok++;
+      if (f.hinted) { r.box = 1; r.due = dayStr(1); R.hard.add(keys[0]); }
+      else if (!old) { r.box = 2; r.due = dayStr(GAPS[2]); R.hard.delete(keys[0]); } // knew it already
+      else if (isDue(old)) { r.due = dayStr(GAPS[old.box + 1]); r.box = Math.min(3, old.box + 1); }
+      // right before it was due: nothing changes, it has to be remembered on another day
+    }
+    for (const k of keys) store.facts[k] = { ...r };
+    save();
+  }
+
+  function showHint(done) {
+    const h = cfg.small.hint(current());
+    $('hint').innerHTML = `<p>${(done ? h.done : h.text).replace(/ ([×+−:=]) /g, '&nbsp;$1&nbsp;')}</p>${h.svg}`;
+    $('hint').classList.remove('hidden');
+    $('card').classList.add('hinted');
+  }
+
   function record(f, ok) {
+    if (small()) return recordSmall(f, ok);
     const k = key(f);
     const r = store.facts[k] || { box: 0, ok: 0, bad: 0 };
     if (ok) { r.ok++; r.box = store.facts[k] ? Math.min(3, r.box + 1) : 1; }
@@ -653,9 +776,11 @@ function Flashcards(cfg) {
 
   function newRound(facts) {
     clearTimeout(nextTimer);
-    const list = facts || sample(eligible(), S.size);
+    const auto = small() && !facts;
+    const list = facts || (auto ? [] : sample(eligible(), S.size));
     // review = "Ćwicz błędy": every card was missed before, so it pays retry points only and is never a finished set
-    R = { queue: list.map(f => ({ ...f, retry: false })), total: list.length, ok: 0, bad: 0, streak: 0, best: 0, done: 0, mistakes: new Map(), epoch: null, paid: false, review: !!facts };
+    R = { queue: list.map(f => ({ ...f, retry: false })), total: list.length, ok: 0, bad: 0, streak: 0, best: 0, done: 0, mistakes: new Map(), epoch: null, paid: false, review: !!facts, auto, used: new Set(), hard: new Set(), lastEasy: false };
+    fill();
     if (SKB) SKB.newSet();
     $('summary').classList.add('hidden');
     $('play').classList.remove('hidden');
@@ -668,7 +793,8 @@ function Flashcards(cfg) {
   function showCard() {
     const f = current();
     phase = 'question'; typed = ''; shownAt = performance.now();
-    $('card').classList.remove('flipped', 'ok', 'bad');
+    $('card').classList.remove('flipped', 'ok', 'bad', 'hinted');
+    $('hint').classList.add('hidden');
     if (!f) { renderEmpty(); return; }
     $('badge-front').textContent = $('badge-back').textContent = opName(f);
     $('retry-front').classList.toggle('hidden', !f.retry);
@@ -692,9 +818,9 @@ function Flashcards(cfg) {
   function renderFront() {
     const f = current();
     $('front-expr').classList.toggle('long', isLong(f));
-    if (S.mode === 'type') {
+    if (mode() === 'type') {
       $('front-expr').innerHTML = `<span>${leftOf(f)} =</span><span class="slot ${typed ? 'filled' : ''}">${typed || ''}<span class="caret"></span></span>`;
-      $('front-sub').textContent = cfg.hint ? cfg.hint(f) : '';
+      $('front-sub').textContent = f.note || (cfg.hint ? cfg.hint(f) : '');
     } else {
       $('front-expr').innerHTML = `<span>${leftOf(f)} =</span><span class="slot">?</span>`;
       $('front-sub').textContent = (cfg.hint && cfg.hint(f)) || 'Policz w głowie i odwróć kartę';
@@ -707,6 +833,7 @@ function Flashcards(cfg) {
     $('back-expr').innerHTML = `<span>${leftOf(f)} =</span><span class="answer">${answerOf(f)}</span>`;
     const fb = $('feedback');
     if (phase === 'ok') fb.textContent = PRAISE[Math.floor(Math.random() * PRAISE.length)] + (R.streak >= 3 ? ` Seria: ${R.streak}!` : '');
+    else if (phase === 'bad' && small()) fb.textContent = 'Zobacz, jak to policzyć.';
     else if (phase === 'bad') fb.innerHTML = (given !== undefined ? `Prawie! Wpisałeś/aś ${given}.` : 'Nic nie szkodzi, następnym razem się uda!') + explainHtml(f);
     else fb.textContent = '';
   }
@@ -720,7 +847,7 @@ function Flashcards(cfg) {
 
   function renderControls() {
     const a = $('actions'); a.innerHTML = '';
-    const typeMode = S.mode === 'type';
+    const typeMode = mode() === 'type';
     $('play').classList.toggle('flipmode', !typeMode);
     $('numpad').classList.toggle('hidden', !typeMode);
     $('numpad').classList.toggle('waiting', typeMode && phase !== 'question');
@@ -732,6 +859,7 @@ function Flashcards(cfg) {
     go.setAttribute('aria-label', phase === 'bad' ? 'Dalej' : 'Sprawdź');
     const hint = $('kbd-hint');
     if (typeMode) {
+      if (small() && phase === 'question' && !current().hinted) a.append(btn('Podpowiedź', 'small', askHint));
       if (phase === 'question') hint.innerHTML = 'Możesz pisać na klawiaturze, <kbd>Enter</kbd> sprawdza.';
       if (phase === 'bad') hint.innerHTML = wait > 0 ? 'Zobacz dobrą odpowiedź…' : '<kbd>Enter</kbd> – dalej';
       if (phase === 'ok') hint.innerHTML = '&nbsp;';
@@ -748,23 +876,49 @@ function Flashcards(cfg) {
     $('s-ok').textContent = R ? R.ok : 0;
     $('s-bad').textContent = R ? R.bad : 0;
     $('s-streak').textContent = R ? R.streak : 0;
-    $('s-left').textContent = R ? R.queue.length : 0;
+    $('s-left').textContent = R ? R.queue.length + (R.auto ? SMALL_SIZE - R.used.size : 0) : 0;
   }
 
   const flip = () => $('card').classList.add('flipped');
 
+  function askHint() {
+    if (phase !== 'question') return;
+    current().hinted = true;
+    showHint();
+    renderControls();
+  }
+
+  // small steps: swapped digits get a free second look; the first miss shows how to work it out.
+  // Returns true when the card stays open for another try.
+  function secondTry(f, val) {
+    const right = String(answerOf(f));
+    if (val === right || f.tried) return false;
+    if (!f.looked && val.length === 2 && val[1] + val[0] === right) { f.looked = true; f.note = `${val}? Sprawdź kolejność cyfr.`; }
+    else {
+      score(f, false);
+      f.tried = f.hinted = true; f.note = `${val}? Zobacz podpowiedź.`;
+      showHint();
+    }
+    typed = '';
+    renderFront(); renderControls(); renderStats();
+    return true;
+  }
+
   function check() {
-    if (phase !== 'question' || S.mode !== 'type' || !typed) return;
+    if (phase !== 'question' || mode() !== 'type' || !typed) return;
     const f = current();
     const val = typed;
+    if (small() && secondTry(f, val)) return;
     const ok = val === String(answerOf(f));
-    score(f, ok);
+    if (!f.tried) score(f, ok);
+    else if (ok && SKB) SKB.retry(); // the miss itself was already scored
     phase = ok ? 'ok' : 'bad';
     const card = $('card');
     card.classList.add(ok ? 'ok' : 'bad');
     renderBack(ok ? undefined : val);
     if (!ok) {
-      card.classList.add('shake'); setTimeout(() => card.classList.remove('shake'), 500);
+      if (small()) showHint(true);
+      else { card.classList.add('shake'); setTimeout(() => card.classList.remove('shake'), 500); }
       lockUntil = Date.now() + BAD_LOCK;
       clearInterval(lockTimer);
       lockTimer = setInterval(() => { if (phase !== 'bad' || !locked()) clearInterval(lockTimer); if (phase === 'bad') renderControls(); }, 250);
@@ -776,7 +930,7 @@ function Flashcards(cfg) {
   }
 
   function reveal() {
-    if (phase !== 'question' || S.mode !== 'flip') return;
+    if (phase !== 'question' || mode() !== 'flip') return;
     phase = 'revealed';
     renderBack();
     flip();
@@ -812,7 +966,7 @@ function Flashcards(cfg) {
   // Called once per attempt: check() and judge() only run in their own phase.
   function stars(f, ok) {
     if (!SKB) return;
-    if (ok && S.mode === 'flip' && performance.now() - shownAt < 500) return;
+    if (ok && mode() === 'flip' && performance.now() - shownAt < 500) return;
     if (R.epoch === null) R.epoch = skbEpoch;
     if (!ok) SKB.wrong();
     else if (f.retry || f.again) SKB.retry();
@@ -823,9 +977,11 @@ function Flashcards(cfg) {
     clearTimeout(nextTimer); clearInterval(lockTimer); lockUntil = 0;
     const f = R.queue.shift();
     R.done++;
-    if (phase === 'bad') {
-      // the card comes back a few cards later
-      R.queue.splice(Math.min(3, R.queue.length), 0, { ...comeBack(f), retry: true });
+    fill();
+    // the card comes back a few cards later; in small steps also after a hint, but at most twice
+    const back = f.back || 0;
+    if (small() ? (back < 2 && (phase === 'bad' || (f.hinted && !f.retry))) : phase === 'bad') {
+      R.queue.splice(Math.min(3, R.queue.length), 0, { ...comeBack(f), retry: true, back: back + 1, tried: false, hinted: false, looked: false, note: '' });
     }
     if (!R.queue.length) return showSummary();
     const card = $('card');
@@ -870,7 +1026,7 @@ function Flashcards(cfg) {
   };
   let pad = null;
   function press(d) {
-    if (phase !== 'question' || S.mode !== 'type') return;
+    if (phase !== 'question' || mode() !== 'type') return;
     const roman = pad === 'roman';
     if (d === 'del') typed = typed.slice(0, -1);
     else if (typed.length < (roman ? 12 : cfg.maxDigits || 3)) typed = (!roman && typed === '0' ? '' : typed) + d;
@@ -899,7 +1055,7 @@ function Flashcards(cfg) {
   document.addEventListener('keydown', e => {
     if (root.hidden || e.ctrlKey || e.metaKey || e.altKey) return;
     if (phase === 'summary') { if (e.key === 'Enter') newRound(); return; }
-    if (S.mode === 'type') {
+    if (mode() === 'type') {
       if (pad === 'num' && /^[0-9]$/.test(e.key)) { press(e.key); e.preventDefault(); }
       else if (pad === 'roman' && /^[ivxlcdm]$/i.test(e.key)) { press(e.key.toUpperCase()); e.preventDefault(); }
       else if (e.key === 'Backspace') { press('del'); e.preventDefault(); }
@@ -910,7 +1066,7 @@ function Flashcards(cfg) {
       else if (e.key === 'ArrowLeft') judge(false);
     }
   });
-  $('card').addEventListener('click', () => { if (S.mode === 'flip') reveal(); });
+  $('card').addEventListener('click', () => { if (mode() === 'flip') reveal(); });
 
   // ---------- settings ----------
   function syncSeg(id, attr, value) {
@@ -925,6 +1081,13 @@ function Flashcards(cfg) {
   }
 
   function renderSettings() {
+    root.classList.toggle('calm', small());
+    if (cfg.small) {
+      syncSeg('plan-seg', 'plan', S.plan);
+      $('plan-hint').textContent = small() ? '10 kart, najwyżej 3 trudne. Podpowiedzi z obrazkiem i powtórki w kolejne dni.' : 'Karty losowane ze wszystkich zaznaczonych.';
+    }
+    $('mode-field').classList.toggle('hidden', small());
+    $('size-field').classList.toggle('hidden', small());
     syncSeg('op-seg', 'op', S.op);
     syncSeg('mode-seg', 'mode', S.mode);
     $('mode-hint').textContent = '';
@@ -952,9 +1115,10 @@ function Flashcards(cfg) {
     hint.textContent = count === 0 ? 'Zaznacz co najmniej jedną liczbę.' : `Do wyboru jest ${count} ${plural(count, 'fiszka', 'fiszki', 'fiszek')}.`;
   }
 
-  function changed() { save(); renderSettings(); newRound(); }
+  function changed() { save(); renderSettings(); renderGrid(); newRound(); }
   const onSeg = (id, fn) => { const seg = $(id); if (seg) seg.querySelectorAll('button').forEach(b => b.onclick = () => fn(b.dataset)); };
 
+  onSeg('plan-seg', d => { S.plan = d.plan; changed(); });
   onSeg('op-seg', d => { S.op = d.op; changed(); });
   onSeg('mode-seg', d => { S.mode = d.mode; changed(); });
   onSeg('size-seg', d => { S.size = d.size; changed(); });
@@ -988,6 +1152,12 @@ function Flashcards(cfg) {
     const t = $('grid');
     t.innerHTML = html;
     t.classList.toggle('wide', g.cols.length > 11);
+    if (cfg.small) {
+      const list = small() ? cfg.small.pool(S, recOf).map(f => ({ f, r: recOf(f) })).filter(x => x.r && x.r.box <= 1 && x.r.bad > 0)
+        .sort((a, b) => a.r.box - b.r.box || b.r.bad - a.r.bad).slice(0, 6) : [];
+      $('focus').classList.toggle('hidden', !list.length);
+      $('focus').textContent = 'Teraz ćwiczymy: ' + list.map(x => leftOf(x.f)).join(', ');
+    }
     $('overall').textContent = `Opanowane: ${mastered} z ${total} (${total ? Math.round(100 * mastered / total) : 0}%)`;
   }
 
@@ -1000,9 +1170,65 @@ function Flashcards(cfg) {
 (() => {
   const range = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
 
+  // ---------- small steps: order of new facts and strategies with a dot array ----------
+  const ORDER = [2, 10, 5, 1, 4, 3, 9, 6, 8, 7];
+  const hardness = f => { const [a, b] = [ORDER.indexOf(f.n), ORDER.indexOf(f.k)].sort((x, y) => x - y); return a * 10 + b; };
+  // rows: [count, dot class, label], drawn top to bottom, `cols` dots in a row
+  function dots(cols, rows) {
+    const D = 20, W = cols * D + 170, H = rows.reduce((a, r) => a + r[0], 0) * D + (rows.length - 1) * 8;
+    let y = 0, out = '';
+    for (const [n, cls, label] of rows) {
+      for (let i = 0; i < n; i++) for (let j = 0; j < cols; j++) out += `<circle class="${cls}" cx="${j * D + 10}" cy="${y + i * D + 10}" r="7.5"/>`;
+      out += `<text x="${cols * D + 12}" y="${y + n * D / 2 + 6}">${label}</text>`;
+      y += n * D + 8;
+    }
+    return `<svg viewBox="0 0 ${W} ${H}" style="max-width:${W * 1.4}px" aria-hidden="true">${out}</svg>`;
+  }
+  // how to get a × b from something easier; the hint leaves the last step to the child
+  function mulHint(a, b) {
+    const t = [1, 10, 2, 5, 9, 4, 3, 6, 7, 8].find(x => x === a || x === b), o = t === a ? b : a, p = a * b;
+    const two = (x, y) => ({
+      text: `${x} × ${o} = ${x * o} i jeszcze ${y} × ${o} = ${y * o}. Ile to ${x * o} + ${y * o}?`,
+      done: `${x * o} + ${y * o} = ${p}`,
+      svg: dots(o, [[x, 'dot-a', `${x} × ${o} = ${x * o}`], [y, 'dot-b', `${y} × ${o} = ${y * o}`]]),
+    });
+    if (t === 1) return { text: `Jeden raz ${o}. Ile to?`, done: `1 × ${o} = ${o}`, svg: dots(o, [[1, 'dot-a', `1 × ${o}`]]) };
+    if (t === 10) return { text: `10 razy ${o}: dopisz zero do ${o}.`, done: `10 × ${o} = ${p}`, svg: dots(o, [[10, 'dot-a', `10 × ${o}`]]) };
+    if (t === 2) return { text: `Podwój ${o}. Ile to ${o} + ${o}?`, done: `${o} + ${o} = ${p}`, svg: dots(o, [[1, 'dot-a', `${o}`], [1, 'dot-b', `${o}`]]) };
+    if (t === 5) return { text: `10 × ${o} = ${10 * o}. Weź połowę.`, done: `Połowa z ${10 * o} to ${p}`, svg: dots(o, [[5, 'dot-a', `5 × ${o}`], [5, 'dot-x', 'druga połowa']]) };
+    if (t === 9) return { text: `10 × ${o} = ${10 * o}. Odejmij ${o}. Ile to ${10 * o} − ${o}?`, done: `${10 * o} − ${o} = ${p}`, svg: dots(o, [[9, 'dot-a', `9 × ${o}`], [1, 'dot-x', `odejmij ${o}`]]) };
+    return t === 4 ? two(2, 2) : t === 3 ? two(2, 1) : t === 6 ? two(5, 1) : t === 7 ? two(5, 2) : two(4, 4);
+  }
+  function divHint(n, k) { // (n·k) : n, rows of n dots
+    const p = n * k, done = `${k} × ${n} = ${p}, więc ${p} : ${n} = ${k}`;
+    if (k <= 5) return { text: `Ile razy ${n} mieści się w ${p}? Pomyśl: ? × ${n} = ${p}`, done, svg: dots(n, [[k, 'dot-a', `razem ${p}`]]) };
+    return {
+      text: `Pomyśl: ? × ${n} = ${p}. Wiesz, że 5 × ${n} = ${5 * n}. Zostaje ${p - 5 * n}.`, done,
+      svg: dots(n, [[5, 'dot-a', `5 × ${n} = ${5 * n}`], [k - 5, 'dot-b', `zostaje ${p - 5 * n}`]]),
+    };
+  }
+
   Flashcards({
     id: 'fiszki', ls: 'matma.fiszki.v1',
-    defaults: { op: 'mix', nums: range(1, 10), mode: 'type', size: '20', grid: 'mul' },
+    small: {
+      keys: f => f.op === 'div' ? [`d:${f.n}:${f.k}`] : [...new Set([`m:${Math.min(f.n, f.k)}:${Math.max(f.n, f.k)}`, `m:${Math.max(f.n, f.k)}:${Math.min(f.n, f.k)}`])],
+      // easiest first; with "Wszystko" a division shows up once its multiplication is known
+      pool(S, recOf) {
+        const out = [], seen = new Set();
+        for (const n of S.nums) for (let k = 1; n && k <= 10; k++) {
+          const id = Math.min(n, k) + ':' + Math.max(n, k);
+          if (S.op !== 'div' && !seen.has(id)) { seen.add(id); out.push({ op: 'mul', n, k }); }
+          if (S.op === 'div') out.push({ op: 'div', n, k });
+          if (S.op === 'mix') {
+            const d = { op: 'div', n, k }, m = recOf({ op: 'mul', n, k });
+            if (recOf(d) || (m && m.box >= 2)) out.push(d);
+          }
+        }
+        return out.sort((a, b) => (a.op === 'div') - (b.op === 'div') || hardness(a) - hardness(b));
+      },
+      hint: f => f.op === 'mul' ? mulHint(f.swap ? f.k : f.n, f.swap ? f.n : f.k) : divHint(f.n, f.k),
+    },
+    defaults: { plan: 'random', op: 'mix', nums: range(1, 10), mode: 'type', size: '20', grid: 'mul' },
     ops: [['mul', 'Mnożenie'], ['div', 'Dzielenie'], ['mix', 'Wszystko']],
     filter: 'chips', nums: range(1, 10),
     numsLabel: S => S.op === 'mul' ? 'Mnożę przez…' : S.op === 'div' ? 'Dzielę przez…' : 'Mnożę i dzielę przez…',
@@ -1146,6 +1372,18 @@ function Flashcards(cfg) {
   items.forEach(i => i.onclick = () => { showTab(i.dataset.tab); open(false); scrollTo(0, 0); });
   document.addEventListener('click', e => { if (!menu.hidden && !menu.contains(e.target)) open(false); });
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && !menu.hidden) { open(false); btn.focus(); } }, true);
+  const easyBtn = document.getElementById('easy-btn');
+  const syncEasy = () => {
+    const on = document.documentElement.classList.contains('easy');
+    easyBtn.setAttribute('aria-pressed', String(on));
+    document.getElementById('easy-state').textContent = on ? 'Włączone: prosta czcionka, gładkie tło' : 'Wyłączone. Prosta czcionka, gładkie tło';
+  };
+  easyBtn.onclick = () => {
+    const on = document.documentElement.classList.toggle('easy');
+    try { localStorage.setItem('matma.latwe', on ? '1' : '0'); } catch (e) {}
+    syncEasy();
+  };
+  syncEasy();
   let start = 'fiszki';
   try { start = localStorage.getItem('matma.tab') || 'fiszki'; } catch (e) {}
   showTab(start);
